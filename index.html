@@ -126,7 +126,7 @@ textarea{width:100%;min-height:76px;resize:vertical;font-size:15px;padding:11px 
 .stamp{color:var(--muted);font-size:12px}
 .acts{display:flex;gap:16px;font-size:15px}
 .acts .del{color:#b3261e}
-.empty{text-align:center;color:var(--muted);padding:44px 16px;font-size:15px}
+.empty{text-align:center;color:var(--muted);padding:44px 20px 40px;font-size:15px}.empty-icon{width:42px;height:42px;margin:0 auto 12px;display:grid;place-items:center;border:1px solid var(--edge);border-radius:14px;color:var(--ink);background:rgba(255,255,255,.5)}.empty-icon svg{width:22px;height:22px}.empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:5px}.empty p{margin:0 auto 16px;max-width:250px;line-height:1.45}.empty-cta{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;padding:9px 15px;font-weight:600}.empty-cta:hover{background:rgba(28,28,30,.06)}
 
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:12px;align-items:center;
   padding:0 16px calc(14px + env(safe-area-inset-bottom,0px));pointer-events:none}
@@ -194,6 +194,7 @@ textarea{width:100%;min-height:76px;resize:vertical;font-size:15px;padding:11px 
 .hset{position:absolute;left:0;right:0;top:61px;bottom:0;z-index:2;overflow-y:auto;padding:8px 18px 30px;background:rgba(246,247,249,.97);transform:translateY(10px);opacity:0;pointer-events:none;transition:transform .28s,opacity .28s}
 .hists .hset{transform:none;opacity:1;pointer-events:auto}
 .hr{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#fff;border-radius:14px;margin-bottom:8px;animation:rise .25s ease}
+.h-empty{text-align:center;padding:54px 18px;color:var(--muted)}.h-empty .empty-icon{margin-bottom:12px}.h-empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:5px}.h-empty p{margin:0 auto;max-width:245px;line-height:1.45}
 .hr button.o{flex:1;min-width:0;text-align:left}.hr b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hr small{color:var(--muted);font-size:12px}
 .shim{background:linear-gradient(90deg,#8e8e93 30%,#1c1c1e 50%,#8e8e93 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shm 1.4s linear infinite}
 @keyframes shm{to{background-position:-200% 0}}
@@ -257,7 +258,8 @@ textarea{width:100%;min-height:76px;resize:vertical;font-size:15px;padding:11px 
 .seg button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
 .seg button svg{flex:none;width:19px;height:19px}
 .seg button .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@container (max-width:235px){.seg .lb{display:none}.seg button{padding:10px 0}}
+.seg button[aria-pressed="true"] .lb{display:inline-block;flex:none;max-width:78px}
+@container (max-width:235px){.seg button:not([aria-pressed="true"]) .lb{display:none}.seg button{padding:10px 0}.seg button[aria-pressed="true"]{flex:1.35;padding-left:10px;padding-right:10px}}
 .date{display:flex;align-items:center;gap:6px;width:max-content;padding:4px 11px 4px 9px;margin:8px 2px 8px;border-radius:99px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px var(--edge);font-size:12.5px;font-weight:600;letter-spacing:.01em}
 .date svg{width:14px;height:14px}
 h1{font-size:40px;margin-bottom:14px}
@@ -627,13 +629,21 @@ h1{font-size:40px;margin-bottom:14px}
     const list=tasks.filter(t=>inTab(t)&&hit(t)&&dayOk(t)).sort(sort==="manual"?(a,b)=>ord(a)-ord(b):(a,b)=>tab==="done"?(b.f||0)-(a.f||0):tab==="archive"?b.u-a.u:b.c-a.c);
     $("sort").innerHTML='<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V2M2 4l2-2 2 2M8 2v8M6 8l2 2 2-2"/></svg>'+(sort==="manual"?"Manual":"By time");
     $("sort").setAttribute("aria-label",sort==="manual"?"Manual order. Tap to sort by time":"Sorted by time. Tap for your manual order");
-    const msg=q?"No matches.":selDay?"Nothing on this day.":tab==="open"?(tasks.length?"All clear.":"Tap + to add your first task."):tab==="done"?"Finished tasks show up here.":"Archived tasks show up here.";
-    $("list").innerHTML='<div class="group glass">'+(list.length?list.map(taskHTML).join(""):(!live&&!tasks.length?'<div class="sk"><i></i><b></b></div>'.repeat(3):'<div class="empty">'+msg+"</div>"))+"</div>";
+    const emptyIcon='<div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5h14v11H5zM8 4.5h8M8 12h8M8 15.5h5"/></svg></div>';
+    let empty='';
+    if(q)empty=emptyIcon+'<strong>No matches</strong><p>Try a different search.</p><button class="empty-cta" data-empty="clear">Clear search</button>';
+    else if(selDay)empty=emptyIcon+'<strong>Nothing on this day</strong><p>Choose another day or return to your open tasks.</p><button class="empty-cta" data-empty="open">View open tasks</button>';
+    else if(tab==="open")empty=emptyIcon+'<strong>'+ (tasks.length?'All clear':'Nothing planned yet')+'</strong><p>'+ (tasks.length?'You have no open tasks right now.':'Add your first task and keep today moving.')+'</p><button class="empty-cta" data-empty="add">Create a task</button>';
+    else if(tab==="done")empty=emptyIcon+'<strong>No completed tasks</strong><p>Finished tasks will appear here.</p><button class="empty-cta" data-empty="open">View open tasks</button>';
+    else empty=emptyIcon+'<strong>Archive is empty</strong><p>Archived tasks will appear here when you are ready to clear your list.</p><button class="empty-cta" data-empty="open">View open tasks</button>';
+    $("list").innerHTML='<div class="group glass">'+(list.length?list.map(taskHTML).join(""): '<div class="empty">'+empty+'</div>')+"</div>";
     if(widgetSync)widgetSync();
   }
   const find=el=>{const n=el.closest(".task");return n?tasks.find(t=>t.id===n.dataset.id):null};
 
   $("list").addEventListener("click",e=>{
+    const empty=e.target.closest("[data-empty]");
+    if(empty){if(empty.dataset.empty==="add")$("plus").click();else if(empty.dataset.empty==="clear"){$("q").value="";q="";render()}else{tab="open";[].forEach.call($("seg").children,x=>x.setAttribute("aria-pressed",x.dataset.f==="open"));render()}return}
     let b=e.target.closest("[data-a]");if(!b){const rw=e.target.closest(".row");if(rw)b=rw.querySelector(".title")}if(!b)return;
     const t=find(b);if(!t)return;
     const a=b.dataset.a,i=+b.dataset.i,li=b.closest(".task");
@@ -981,7 +991,7 @@ function drawApp(){
     +'<details class="acc danger-acc" data-s="danger"><summary><span class="st">Danger zone</span><small></small></summary><div class="ab"><button class="pill danger" data-d="wipe">Delete all tasks</button></div></details>';
   $("setb").querySelectorAll("details.acc").forEach(d=>{if(open.has(d.dataset.s))d.open=true});
 }
-const setOpen=()=>{drawApp();document.body.classList.add("set-on")},setClose=()=>{document.body.classList.remove("set-on");$("setb").querySelectorAll("details[open]").forEach(d=>{d.open=false})};
+const setOpen=()=>{calClose();drawApp();document.body.classList.add("set-on")},setClose=()=>{document.body.classList.remove("set-on");$("setb").querySelectorAll("details[open]").forEach(d=>{d.open=false})};
 $("gear").onclick=()=>{setOpen();if(window.maybeContextTour)maybeContextTour("settings")};$("setx").onclick=setClose;
 $("setb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.c){app.ink=b.dataset.c;saveApp();applyApp();drawApp();return}
@@ -1035,7 +1045,7 @@ function drawCal(dir){
   $("cai").textContent=selDate?selDate.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" \u00b7 "+sn+(sn===1?" task":" tasks"):"Darker days have more tasks";
   $("calc").style.visibility=selDay?"visible":"hidden"}
 const calGo=n=>{calM=new Date(calM.getFullYear(),calM.getMonth()+n,1);drawCal(n)};
-const calOpen=()=>{const b=selDate||new Date();calM=new Date(b.getFullYear(),b.getMonth(),1);drawCal();document.body.classList.add("cal-on")};
+const calOpen=()=>{setClose();const b=selDate||new Date();calM=new Date(b.getFullYear(),b.getMonth(),1);drawCal();document.body.classList.add("cal-on")};
 const calClose=()=>document.body.classList.remove("cal-on");
 $("date").onclick=calOpen;calw.onclick=()=>{calClose();setClose()};$("calx").onclick=calClose;
 $("calp").onclick=()=>calGo(-1);$("caln").onclick=()=>calGo(1);
@@ -1051,11 +1061,11 @@ const TOUR_STEPS={
   home:[{t:"Welcome to Velum",x:"A calm list for your day. Add a task, search, sort, or open the calendar when you need it."},{s:"#plus",x:"Add a task. Use the chevron for a summary, tag, checklist and notes."},{s:"#sbox",x:"Search titles, summaries, tags, notes and checklist steps."},{s:"#date",x:"Open the calendar to jump to a day with tasks."}],
   done:[{t:"Done",x:"Completed tasks stay here so you can review what you finished."},{s:"#seg",x:"Switch between Open, Done and Archive at any time."}],
   archive:[{t:"Archive",x:"Archived tasks are kept out of your daily list, never deleted."},{s:"#seg",x:"Use Done to review completed work or Open to return to today."}],
-  ai:[{t:"Assistant",x:"Plan your day, read files and screenshots, use voice, and edit tasks with your approval."},{o:"chat",s:"#cnew",x:"Start a fresh conversation."},{o:"chat",s:"#chist",x:"Reopen earlier conversations from history."},{o:"chat",s:"#cset",x:"Choose a model and control what the assistant may change."},{o:"chat",s:"#cmin",x:"Minimize the assistant to see your todo list. Your conversation stays available."}],
-  settings:[{t:"Settings",x:"Customize appearance, calendar, widgets, data and assistant preferences here."},{o:"settings",d:"wid",s:'details[data-s="wid"] > summary',x:"Add Android home-screen widgets and arrange the in-app dashboard."},{s:"#help",x:"Replay a contextual tour whenever you need a reminder."}]
+  ai:[{o:"chat",t:"Assistant",x:"Plan your day, read files and screenshots, use voice, and edit tasks with your approval."},{o:"chat",s:"#cnew",x:"Start a fresh conversation."},{o:"chat",s:"#chist",x:"Reopen earlier conversations from history."},{o:"chat",s:"#cset",x:"Choose a model and control what the assistant may change."},{o:"chat",s:"#cmin",x:"Minimize the assistant to see your todo list. Your conversation stays available."}],
+  settings:[{o:"settings",t:"Settings",x:"Customize appearance, calendar, widgets, data and assistant preferences here."},{o:"settings",d:"wid",s:'details[data-s="wid"] > summary',x:"Add Android home-screen widgets and arrange the in-app dashboard."},{o:"settings",s:"#help",x:"Replay a contextual tour whenever you need a reminder."}]
 };
 let TS=TOUR_STEPS.home;
-let ti=-1,tmr=0;
+let ti=-1,tmr=0,tourReturn=null;
 const tour=document.createElement("div");tour.className="tour";
 tour.innerHTML='<div class="spot"></div><div class="tip glass"><button class="tx" aria-label="Skip tour"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l8 8M10 2L2 10"/></svg></button><div class="tt"></div><p></p><div class="tf"><div class="dots2"></div><button class="tnext">Next</button></div></div>';
 document.body.appendChild(tour);
@@ -1091,10 +1101,10 @@ function showStep(i){
     tp.textContent="";tp.classList.add("typing");let c=0;
     tmr=setInterval(()=>{tp.textContent=st.x.slice(0,++c);if(c>=st.x.length){clearInterval(tmr);tp.classList.remove("typing")}},17)};
   if(wait)setTimeout(place,420);else place()}
-function startTour(kind="home"){TS=TOUR_STEPS[kind]||TOUR_STEPS.home;document.body.classList.remove("show","chat-on","cal-on","set-on","widgets-on");tour.classList.add("on");showStep(0)}
+function startTour(kind="home"){TS=TOUR_STEPS[kind]||TOUR_STEPS.home;tourReturn={show:document.body.classList.contains("show"),chat:document.body.classList.contains("chat-on"),cal:document.body.classList.contains("cal-on"),set:document.body.classList.contains("set-on"),widgets:document.body.classList.contains("widgets-on")};if(kind==="home")document.body.classList.remove("show","chat-on","cal-on","set-on","widgets-on");tour.classList.add("on");showStep(0)}
 function maybeContextTour(kind){const key=TK+"-"+kind;try{if(!localStorage.getItem(key)){localStorage.setItem(key,"1");setTimeout(()=>startTour(kind),220)}}catch(e){startTour(kind)}}
 window.maybeContextTour=maybeContextTour;
-function endTour(){clearInterval(tmr);tour.classList.remove("on");spot.style.opacity=0;tour.querySelector(".tx").style.visibility="hidden";document.body.classList.remove("chat-on","cal-on","set-on","widgets-on");ti=-1;try{localStorage.setItem(TK,"1")}catch(e){}}
+function endTour(){clearInterval(tmr);tour.classList.remove("on");spot.style.opacity=0;tour.querySelector(".tx").style.visibility="hidden";document.body.classList.remove("show","chat-on","cal-on","set-on","widgets-on");if(tourReturn){if(tourReturn.show)document.body.classList.add("show");if(tourReturn.chat)document.body.classList.add("chat-on");if(tourReturn.cal)document.body.classList.add("cal-on");if(tourReturn.set)document.body.classList.add("set-on");if(tourReturn.widgets)document.body.classList.add("widgets-on")}tourReturn=null;ti=-1;try{localStorage.setItem(TK,"1")}catch(e){}}
 tour.querySelector(".tnext").onclick=()=>showStep(ti+1);
 tour.querySelector(".tx").onclick=endTour;
 $("help").onclick=()=>startTour("home");
@@ -1174,7 +1184,7 @@ widgetSync=syncNativeWidgets;syncNativeWidgets();
 const HK="dev-today-chats";let hs=[];try{hs=JSON.parse(localStorage.getItem(HK)||"[]")}catch(e){}
 const saveH=()=>{try{localStorage.setItem(HK,JSON.stringify(hs.slice(0,30)))}catch(e){}};
 function stash(){const u=chat.find(m=>m.r==="u");if(!u)return;hs.unshift({id:uid(),t:u.c.slice(0,48),ts:Date.now(),m:chat.slice(-40)});saveH()}
-function drawHist(){$("hist").innerHTML=(hs.length?hs.map(h=>'<div class="hr"><button class="o" data-h="'+h.id+'"><b>'+esc(h.t)+"</b><small>"+esc(fmt(h.ts))+" \u00b7 "+h.m.length+' messages</small></button><button class="ib" data-x="'+h.id+'" aria-label="Delete chat">\u00d7</button></div>').join(""):'<p class="hint">Earlier chats appear here when you start a new one.</p>')}
+function drawHist(){$("hist").innerHTML=(hs.length?hs.map(h=>'<div class="hr"><button class="o" data-h="'+h.id+'"><b>'+esc(h.t)+"</b><small>"+esc(fmt(h.ts))+" \u00b7 "+h.m.length+' messages</small></button><button class="ib" data-x="'+h.id+'" aria-label="Delete chat">\u00d7</button></div>').join(""):'<div class="h-empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg></div><strong>No chat history yet</strong><p>Start a conversation and it will appear here when you begin a new chat.</p></div>')}
 $("chist").onclick=()=>{drawHist();$("cp").classList.remove("sets");$("cp").classList.toggle("hists")};
 $("hist").onclick=e=>{const o=e.target.closest("[data-h]"),x=e.target.closest("[data-x]");
   if(x){hs=hs.filter(h=>h.id!==x.dataset.x);saveH();drawHist();return}
