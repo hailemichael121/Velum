@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Velum</string>
+    <string name="title_activity_main">Velum</string>
+    <string name="package_name">com.velum.app</string>
+    <string name="custom_url_scheme">com.velum.app</string>
+    <string name="widget_today_name">Velum Today</string>
+    <string name="widget_today_desc">Today\'s progress and your next task</string>
+    <string name="widget_next_name">Velum Next up</string>
+    <string name="widget_next_desc">Your next open task</string>
+</resources>

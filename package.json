@@ -1,0 +1,41 @@
+{
+  "name": "velum",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A calm daily to-do list with a built-in assistant.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "version:bump": "node scripts/bump-version.mjs",
+    "brand:assets": "python3 scripts/generate-brand-assets.py",
+    "cap:add:android": "cap add android",
+    "cap:sync": "cap sync android",
+    "build:mobile": "npm run build && npx cap sync android",
+    "mobile:build": "npm run build:mobile",
+    "android:open": "npx cap open android",
+    "android:assemble": "cd android && ./gradlew assembleDebug",
+    "android:install": "npm run build:mobile && cd android && ./gradlew installDebug",
+    "android:release": "npm run build:mobile && cd android && ./gradlew assembleRelease",
+    "release:mobile": "npm run android:release",
+    "release:apk": "npm run release:mobile && cp -f android/app/build/outputs/apk/release/app-release.apk \"$HOME/Desktop/Velum.apk\"",
+    "build:desktop": "npm run release:apk",
+    "cap:run:android": "npm run build:mobile && npx cap run android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/haptics": "^8.0.0",
+    "@capacitor/keyboard": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.5"
+  }
+}
