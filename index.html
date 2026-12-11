@@ -1247,11 +1247,11 @@ $("cp").addEventListener("paste",e=>{const fs=[...(e.clipboardData&&e.clipboardD
 $("cp").addEventListener("dragover",e=>e.preventDefault());
 $("cp").addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();addFiles(e.dataTransfer.files)}});
 
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let DICT=null,rec=null,micOn=false,b0="",acc="",audioRec=null,audioChunks=[];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let DICT=null,rec=null,micOn=false,b0="",acc="",audioRec=null,audioChunks=[],audioStream=null;
 const micUI=on=>{micOn=on;$("cmic").classList.toggle("on",on);$("voicebar").classList.toggle("on",on||!!$("voiceaudio").src)};
-const startAudio=async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});audioChunks=[];audioRec=new MediaRecorder(stream);audioRec.ondataavailable=e=>{if(e.data.size)audioChunks.push(e.data)};audioRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const u=URL.createObjectURL(new Blob(audioChunks,{type:"audio/webm"}));$("voiceaudio").src=u;$("voicebar").classList.add("on")};audioRec.start()}catch(e){audioRec=null}};
-const stopAudio=()=>{if(audioRec&&audioRec.state!=="inactive")audioRec.stop()};
-$("voiceplay").onclick=()=>{const a=$("voiceaudio");if(a.paused)a.play();else a.pause()};
+const startAudio=async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return false;audioStream=await navigator.mediaDevices.getUserMedia({audio:true});const type=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"";audioChunks=[];audioRec=type?new MediaRecorder(audioStream,{mimeType:type}):new MediaRecorder(audioStream);audioRec.ondataavailable=e=>{if(e.data?.size)audioChunks.push(e.data)};audioRec.onerror=()=>stopAudio();audioRec.onstop=()=>{audioStream?.getTracks().forEach(t=>t.stop());audioStream=null;if(!audioChunks.length)return;const u=URL.createObjectURL(new Blob(audioChunks,{type:audioRec.mimeType||"audio/webm"}));$("voiceaudio").src=u;$("voicebar").classList.add("on")};audioRec.start();return true}catch(e){audioRec=null;audioStream?.getTracks().forEach(t=>t.stop());audioStream=null;return false}};
+const stopAudio=()=>{try{if(audioRec&&audioRec.state!=="inactive")audioRec.stop();else audioStream?.getTracks().forEach(t=>t.stop())}catch(e){}audioRec=null};
+$("voiceplay").onclick=()=>{const a=$("voiceaudio");if(!a.src)return;const p=a.paused?a.play():a.pause();if(p?.catch)p.catch(()=>{})};
 const setTxt=x=>{$("ci").value=(b0?b0+" ":"")+x;grow()};
 if(!SR)$("cmic").style.display="none";
 (async()=>{try{DICT=window.claude&&await claude.use("dictation")}catch(e){}
@@ -1259,10 +1259,9 @@ if(!SR)$("cmic").style.display="none";
 $("cmic").onclick=()=>{
   if(micOn){if(DICT)DICT.stop();if(rec)rec.stop();stopAudio();micUI(false);return}
   b0=$("ci").value.trim();acc="";
-  void startAudio();
-  if(DICT){DICT.start().catch(()=>micUI(false));micUI(true);return}
+  if(DICT){DICT.start().then(()=>micUI(true)).catch(()=>micUI(false));return}
   if(SR){rec=new SR();rec.interimResults=true;rec.continuous=true;rec.lang=navigator.language||"en-US";
-    rec.onresult=e=>{let x="";for(const r of e.results)x+=r[0].transcript;setTxt(x)};rec.onend=()=>micUI(false);rec.onerror=()=>micUI(false);rec.start();micUI(true)}};
+    rec.onresult=e=>{let x="";for(const r of e.results)x+=r[0].transcript;setTxt(x)};rec.onend=()=>micUI(false);rec.onerror=()=>micUI(false);try{rec.start();micUI(true)}catch(e){micUI(false)}}else{startAudio().then(ok=>micUI(ok))}};
 
   /* Sync across devices when signed in; otherwise this device only. */
   (async()=>{
