@@ -1,6 +1,6 @@
-# Velum 1.0.0
+# Velum 1.0.1
 
-Release APK: Velum-1.0.0-release.apk
+Release APK: Velum-1.0.1-release.apk
 
 Verify it with:
 
