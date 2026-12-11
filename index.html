@@ -517,6 +517,7 @@ h1{font-size:40px;margin-bottom:14px}
   <div class="set" id="set">
     <details class="sec" open><summary>Model</summary><div class="sb">
       <div class="segs" id="prov"><button data-p="auto">Auto</button><button data-p="claude">Built-in</button><button data-p="custom">Custom API</button></div>
+      <div class="segs" id="profiles" aria-label="Saved API profiles"></div>
       <div id="cust">
         <div class="chips" id="presets"></div>
         <div class="card"><input id="sb" type="text" placeholder="Base URL, e.g. https://api.x.ai/v1" autocomplete="off" autocapitalize="off"><input id="sm" type="text" placeholder="Model name" autocomplete="off" autocapitalize="off"><input id="sk" type="password" placeholder="API key" autocomplete="off"></div>
@@ -772,8 +773,15 @@ h1{font-size:40px;margin-bottom:14px}
 
   /* ---------- Assistant ---------- */
 const AK="dev-today-ai",CK="dev-today-chat";
-let cfg={p:"auto",b:"",m:"",k:"",a:"",pn:true,ph:true,pa:true,sp:false,sy:"mid",lg:"",px:{add:true,edit:true,check:true,arch:true,del:true,schedule:true},rd:true,rk:true,sh:true},chat=[],busyAI=false,ctrl=null;
+let cfg={p:"auto",b:"",m:"",k:"",a:"",pn:true,ph:true,pa:true,sp:false,sy:"mid",lg:"",px:{add:true,edit:true,check:true,arch:true,del:true,schedule:true},profiles:{},cp:"custom-1",rd:true,rk:true,sh:true},chat=[],busyAI=false,ctrl=null;
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(AK)||"{}"));chat=JSON.parse(localStorage.getItem(CK)||"[]")}catch(e){}
+cfg.profiles=cfg.profiles&&typeof cfg.profiles==="object"?cfg.profiles:{};
+if(!Object.keys(cfg.profiles).length&&(cfg.b||cfg.m||cfg.k))cfg.profiles["custom-1"]={name:"Custom API",b:cfg.b,m:cfg.m,k:cfg.k};
+if(!cfg.profiles[cfg.cp])cfg.cp=Object.keys(cfg.profiles)[0]||"custom-1";
+const profile=()=>cfg.profiles[cfg.cp]||(cfg.profiles[cfg.cp]={name:"Custom API"});
+const loadProfile=()=>{const p=profile();cfg.b=p.b||"";cfg.m=p.m||"";cfg.k=p.k||""};
+const saveProfile=()=>{const p=profile(),b=cfg.b.trim(),m=cfg.m.trim(),k=cfg.k.trim();b?p.b=b:delete p.b;m?p.m=m:delete p.m;k?p.k=k:delete p.k;if(!b&&!m&&!k)delete cfg.profiles[cfg.cp];loadProfile()};
+loadProfile();
 const saveCfg=()=>{try{localStorage.setItem(AK,JSON.stringify(cfg.rk?cfg:Object.assign({},cfg,{k:""})))}catch(e){}};
 const saveChat=()=>{if(!cfg.sh)return;try{localStorage.setItem(CK,JSON.stringify(chat.slice(-40)))}catch(e){}};
 const ORB=()=>'<svg class="orb" viewBox="0 0 32 32"><defs><radialGradient id="og" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d5d8de"/><stop offset="1" stop-color="#3b3e45"/></radialGradient></defs><circle cx="16" cy="16" r="12.5" fill="url(#og)"/><circle class="ring" cx="16" cy="16" r="14.8" fill="none" stroke="#1c1c1e" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="20 74"/></svg>';
@@ -910,12 +918,14 @@ async function send(text){
   }catch(e){am.c=errMsg(e);am.err=e&&e.name!=="AbortError"}
   setBusy(false);saveChat();drawChat()}
 
+function drawProfiles(){const el=$("profiles");if(!el)return;const ids=Object.keys(cfg.profiles);el.innerHTML=ids.map(id=>'<button data-cp="'+esc(id)+'" aria-pressed="'+(id===cfg.cp)+'">'+esc(cfg.profiles[id].name||id)+'</button>').join("")+(ids.length?'<button data-cp="new" aria-label="Add saved API profile">+</button>':'<button data-cp="new">+ Add API</button>');el.style.display=cfg.p==="custom"?"flex":"none"}
 function syncSet(){
+  loadProfile();drawProfiles();
   $("sb").value=cfg.b;$("sm").value=cfg.m;$("sk").value=cfg.k;$("sa").value=cfg.a;
   ["pn","ph","pa"].forEach(k=>{$(k).checked=!!cfg[k]});
   [].forEach.call($("prov").children,b=>b.setAttribute("aria-pressed",b.dataset.p===cfg.p));
   $("cust").style.display=cfg.p==="claude"?"none":"block";drawAgx();
-  $("csub").textContent=(cfg.p==="custom"?(cfg.m||"Custom API"):cfg.p==="claude"?"Claude \u00b7 built-in":"Auto")+(cfg.k?" \u00b7 API key set":"");
+  $("csub").textContent=(cfg.p==="custom"?((profile().name||"Custom API")+(cfg.m?" \u00b7 "+cfg.m:"")):cfg.p==="claude"?"Claude \u00b7 built-in":"Auto")+(cfg.k?" \u00b7 API key set":"");
   $("quickmodel").value=cfg.m||"";$("quickkey").value=cfg.k||"";[].forEach.call($("quickai").querySelectorAll("[data-qp]"),b=>b.setAttribute("aria-pressed",b.dataset.qp===cfg.p));
   builtin().then(v=>{if(cfg.p==="auto")$("csub").textContent=v?"Claude \u00b7 built-in":(cfg.m||"Custom API");
     $("shint").textContent=v?"Built-in Claude is available and needs no key. Add a custom API as a backup for when this page is opened elsewhere.":"Built-in Claude isn\u2019t available here. That is normal when this page is opened outside claude.ai or shared as plain HTML. Add a custom OpenAI-compatible API below and Auto will use it."})}
@@ -928,15 +938,16 @@ $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   if(p[0]==="\u0000"){$("ci").value=p.slice(1);grow();$("ci").focus()}else send(p)});
 $("ai").onclick=()=>{openChat();if(window.maybeContextTour)maybeContextTour("ai")};$("cmin").onclick=closeChat;$("cx").onclick=closeChat;$("cscrim").onclick=closeChat;
 $("csub").onclick=()=>$("quickai").classList.toggle("on");$("cset").onclick=()=>$("cp").classList.toggle("sets");
-$("quickai").onclick=e=>{const b=e.target.closest("[data-qp]");if(!b)return;cfg.p=b.dataset.qp;saveCfg();syncSet()};$("quicksave").onclick=()=>{cfg.m=$("quickmodel").value.trim();cfg.k=$("quickkey").value.trim();saveCfg();syncSet();$("quickai").classList.remove("on")};
+$("quickai").onclick=e=>{const b=e.target.closest("[data-qp]");if(!b)return;cfg.p=b.dataset.qp;if(cfg.p==="custom")loadProfile();saveCfg();syncSet()};$("quicksave").onclick=()=>{cfg.m=$("quickmodel").value.trim();cfg.k=$("quickkey").value.trim();saveProfile();saveCfg();syncSet();$("quickai").classList.remove("on")};
 $("cnew").onclick=()=>{if(busyAI&&ctrl)ctrl.abort();stash();chat=[];saveChat();$("cp").classList.remove("sets","hists");drawChat()};
 $("sclear").onclick=()=>{try{localStorage.removeItem(HK)}catch(e){}hs=[];if(busyAI&&ctrl)ctrl.abort();stash();chat=[];saveChat();$("cp").classList.remove("sets");drawChat()};
 $("cs").onclick=()=>busyAI?ctrl.abort():send();
 $("ci").addEventListener("input",grow);
 $("ci").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){e.preventDefault();send()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeChat()});
-$("prov").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.p=b.dataset.p;saveCfg();syncSet()};
-$("set").addEventListener("input",e=>{const k={sb:"b",sm:"m",sk:"k",sa:"a"}[e.target.id];if(k){cfg[k]=e.target.value.trim?e.target.value:"";saveCfg();if(k==="m")syncSet()}});
+$("prov").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.p=b.dataset.p;if(cfg.p==="custom")loadProfile();saveCfg();syncSet()};
+$("profiles").onclick=e=>{const b=e.target.closest("button[data-cp]");if(!b)return;if(b.dataset.cp==="new"){const id="custom-"+(Object.keys(cfg.profiles).length+1);cfg.cp=id;cfg.profiles[id]={name:"Custom API "+(Object.keys(cfg.profiles).length+1)};cfg.p="custom";loadProfile();saveCfg();syncSet();return}saveProfile();cfg.cp=b.dataset.cp;loadProfile();saveCfg();syncSet()};
+$("set").addEventListener("input",e=>{const k={sb:"b",sm:"m",sk:"k",sa:"a"}[e.target.id];if(k){cfg[k]=e.target.value.trim?e.target.value:"";if(k==="b"||k==="m"||k==="k")saveProfile();saveCfg();if(k==="m")syncSet()}});
 $("set").addEventListener("change",e=>{if(["pn","ph","pa"].indexOf(e.target.id)>-1){cfg[e.target.id]=e.target.checked;saveCfg()}});
 $("stest").onclick=async()=>{const h=$("shint");h.textContent="Testing\u2026";ctrl=new AbortController();
   try{const r=await ask([{role:"user",content:"Reply with the single word OK."}],()=>{});h.textContent="Connected. Reply: "+String(r).slice(0,40)}catch(e){h.textContent=errMsg(e)}};
@@ -963,14 +974,14 @@ function autoArch(){const d=+app.ar;if(!d)return;const lim=Date.now()-d*864e5;le
 applyApp();setTimeout(autoArch,3500);
 const PRE=[["OpenAI","https://api.openai.com/v1","gpt-4o-mini"],["Gemini","https://generativelanguage.googleapis.com/v1beta/openai","gemini-2.0-flash"],["xAI","https://api.x.ai/v1","grok-3-mini"],["OpenRouter","https://openrouter.ai/api/v1","openai/gpt-4o-mini"],["Groq","https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["Ollama","http://localhost:11434/v1","llama3.2"]];
 $("presets").innerHTML=PRE.map((p,i)=>'<button data-i="'+i+'">'+p[0]+"</button>").join("");
-$("presets").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=PRE[+b.dataset.i];cfg.b=p[1];cfg.m=p[2];if(cfg.p==="claude")cfg.p="auto";saveCfg();syncSet();$("shint").textContent=p[0]+" filled in. Check the model name, add your key, then Test connection."};
+$("presets").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=PRE[+b.dataset.i];cfg.b=p[1];cfg.m=p[2];if(cfg.p==="claude")cfg.p="auto";saveProfile();saveCfg();syncSet();$("shint").textContent=p[0]+" filled in. Check the model name, add your key, then Test connection."};
 const PERM=[["add","Create tasks"],["edit","Edit titles, notes and steps"],["check","Check and uncheck"],["arch","Archive and restore"],["del","Delete","Always asks you to tap first"],["schedule","Create alarms, timers and calendar events","Ask once, then allow future scheduling"]];
 const tg=(a,k,l,v,sub)=>'<label class="tg"><span>'+l+(sub?"<small>"+sub+"</small>":"")+'</span><input type="checkbox" '+a+'="'+k+'"'+(v?" checked":"")+"></label>";
 const sg=(a,k,cur,o)=>'<div class="segs" '+a+'="'+k+'">'+o.map(x=>'<button data-v="'+x[0]+'" aria-pressed="'+(String(cur)===String(x[0]))+'">'+x[1]+"</button>").join("")+"</div>";
 function drawAgx(){$("agx").innerHTML='<h3>Response style</h3>'+sg("data-g","sy",cfg.sy,[["short","Concise"],["mid","Balanced"],["long","Detailed"]])+'<input id="sl" type="text" placeholder="Reply language, e.g. Amharic (optional)" value="'+esc(cfg.lg||"")+'" autocomplete="off"><h3>What it may do</h3><div class="card">'+PERM.map(p=>tg("data-px",p[0],p[1],p[0]==="schedule"?cfg.sp:cfg.px[p[0]]!==false,p[2])).join("")+'</div>';
   $("agp").innerHTML='<div class="card">'+tg("data-g2","rd","Redact emails, keys and phone numbers",cfg.rd,"Before anything is sent")+tg("data-g2","rk","Remember API key on this device",cfg.rk,"Off keeps it only until you close the page")+tg("data-g2","sh","Save chat history on this device",cfg.sh)+'</div><button class="pill" id="kclear">Remove API key</button>'}
 $("set").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.id==="kclear"){cfg.k="";$("sk").value="";saveCfg();b.textContent="Key removed";return}
+  if(b.id==="kclear"){cfg.k="";saveProfile();$("sk").value="";saveCfg();b.textContent="Key removed";return}
   const g=b.closest("[data-g]");if(g&&b.dataset.v){cfg[g.dataset.g]=b.dataset.v;saveCfg();drawAgx()}});
 $("set").addEventListener("change",e=>{const t=e.target;
   if(t.dataset.px){if(t.dataset.px==="schedule")cfg.sp=t.checked;else cfg.px[t.dataset.px]=t.checked;drawAgx()}
