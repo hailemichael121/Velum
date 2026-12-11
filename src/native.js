@@ -8,11 +8,17 @@ import { StatusBar, Style } from '@capacitor/status-bar'
 
 const isNative = Capacitor.isNativePlatform()
 const VelumWidgets = registerPlugin('VelumWidgets')
+const VelumSchedule = registerPlugin('VelumSchedule')
 
 if (isNative) {
   window.VelumWidgets = {
     sync: (data) => VelumWidgets.sync(data),
     pin: (data) => VelumWidgets.pin(data),
+  }
+  window.VelumSchedule = {
+    alarm: (data) => VelumSchedule.alarm(data),
+    timer: (data) => VelumSchedule.timer(data),
+    calendar: (data) => VelumSchedule.calendar(data),
   }
   window.setTimeout(() => window.dispatchEvent(new Event('velum-native-ready')), 0)
 }

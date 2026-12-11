@@ -776,7 +776,7 @@ const saveChat=()=>{if(!cfg.sh)return;try{localStorage.setItem(CK,JSON.stringify
 const ORB=()=>'<svg class="orb" viewBox="0 0 32 32"><defs><radialGradient id="og" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d5d8de"/><stop offset="1" stop-color="#3b3e45"/></radialGradient></defs><circle cx="16" cy="16" r="12.5" fill="url(#og)"/><circle class="ring" cx="16" cy="16" r="14.8" fill="none" stroke="#1c1c1e" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="20 74"/></svg>';
 const SEND='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14V4M4.5 8.5L9 4l4.5 4.5"/></svg>';
 const STOP='<svg viewBox="0 0 18 18" fill="currentColor"><rect x="4.5" y="4.5" width="9" height="9" rx="2"/></svg>';
-const SYS='You are the assistant inside a developer’s personal daily to-do app. Be concise, practical and warm. Reply in short paragraphs and - bullets, with no headings or tables. Use only the task state provided and never invent tasks or ids. To change the list, end your reply with one fenced block named actions, exactly like:\n```actions\n[{"op":"add","title":"","summary":"","tag":"","checklist":[""]},{"op":"check","id":"","done":true},{"op":"items","id":"","items":[""]},{"op":"archive","id":""},{"op":"restore","id":""},{"op":"update","id":"","title":"","summary":"","tag":"","notes":"","appendNotes":""},{"op":"sub","id":"","index":0,"done":true},{"op":"subedit","id":"","index":0,"text":""},{"op":"subdel","id":"","index":0},{"op":"delete","id":""}]\n```\nInclude only ops the user asked for or agreed to. Checklist index is the number before each step. Deleting always needs the user to tap it, so say so. You can read user-attached files and images. Changes to the list are ';
+const SYS='You are the assistant inside a developer’s personal daily to-do app. Be concise, practical and warm. Reply in short paragraphs and - bullets, with no headings or tables. Use only the task state provided and never invent tasks or ids. To change the list, end your reply with one fenced block named actions, exactly like:\n```actions\n[{"op":"add","title":"","summary":"","tag":"","checklist":[""]},{"op":"check","id":"","done":true},{"op":"items","id":"","items":[""]},{"op":"archive","id":""},{"op":"restore","id":""},{"op":"update","id":"","title":"","summary":"","tag":"","notes":"","appendNotes":""},{"op":"sub","id":"","index":0,"done":true},{"op":"subedit","id":"","index":0,"text":""},{"op":"subdel","id":"","index":0},{"op":"delete","id":""},{"op":"alarm","title":"","hour":9,"minute":0},{"op":"timer","title":"","seconds":300},{"op":"calendar","title":"","start":0,"end":0,"notes":""}]\n```\nAlarm opens the phone Clock app, timer opens the phone Timer app, and calendar opens the phone Calendar event form. These always require the user to tap the confirmation action. You can read user-attached files and images. Changes to the list are ';
 const CHIPS=[["Focus pick","Pick the single best task to do right now and give me the first concrete step."],["Weekly review","Review what I finished, what is stuck and what to carry over. Suggest what to archive."],["Plan my day","Plan my day from my open tasks. Suggest an order and rough time blocks."],["Prioritize","Prioritize my open tasks. Tell me what to start with and why."],["Break one down","Pick my most complex open task and break it into a clear checklist. Add the steps to it."],["Tidy list","Find duplicate, stale or vague tasks and suggest clean-ups. Use actions only where clearly right, never delete."],["Standup","Write a short standup update: what I finished recently, what is in progress, and blockers to check."],["Add a task","\u0000Add a task: "]];
 
 const md0=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").split("\n").map(l=>{
@@ -794,12 +794,15 @@ const ctxText=()=>{
   const list=a=>a.map(line).join("\n")||"none";
   return "Now: "+new Date().toString()+"\nOPEN TASKS:\n"+list(open)+(cfg.ph?"\nDONE (recent):\n"+list(done)+"\nARCHIVED (recent):\n"+list(arch):"")};
 
-const opPerm={add:"add",items:"edit",update:"edit",subedit:"edit",subdel:"edit",check:"check",sub:"check",archive:"arch",restore:"arch",delete:"del"};
+const opPerm={add:"add",items:"edit",update:"edit",subedit:"edit",subdel:"edit",check:"check",sub:"check",archive:"arch",restore:"arch",delete:"del",alarm:"schedule",timer:"schedule",calendar:"schedule"};
 const okOp=op=>!!opPerm[op]&&cfg.px[opPerm[op]]!==false;
 const redact=x=>cfg.rd?String(x).replace(/\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g,"[email]").replace(/\b(?:sk|pk|ghp|gho|xox[abp]|AIza|AKIA)[-\w]{12,}/g,"[key]").replace(/\b[A-Za-z0-9_-]{32,}\b/g,"[token]").replace(/\+?\d[\d\s().-]{8,}\d/g,"[phone]"):String(x);
 const STY=()=>"\nStyle: "+({short:"very concise",mid:"concise and practical",long:"thorough, with reasoning"}[cfg.sy]||"concise")+"."+(cfg.lg?" Reply in "+cfg.lg+".":"")+" Allowed ops only: "+Object.keys(opPerm).filter(okOp).join(", ")+".\n";
 let _bi=null;const builtin=()=>_bi||(_bi=Promise.race([(async()=>{try{return !!(window.claude&&await claude.use("sample"))}catch(e){return false}})(),new Promise(r=>setTimeout(()=>r(false),4000))]));
 const lbl=o=>{if(!o)return null;if(!okOp(o.op))return null;const t=o.id&&tasks.find(x=>x.id===o.id),n=x=>x.length>46?x.slice(0,45)+"\u2026":x;
+  if(o.op==="alarm")return "Set phone alarm: "+n(String(o.title||"Reminder"))+" at "+String(o.hour??9).padStart(2,"0")+":"+String(o.minute??0).padStart(2,"0");
+  if(o.op==="timer")return "Start phone timer: "+n(String(o.title||"Timer"))+" ("+Math.ceil((+o.seconds||300)/60)+" min)";
+  if(o.op==="calendar")return "Create calendar event: "+n(String(o.title||"Event"));
   if(o.op==="add"&&o.title)return "Add: "+n(String(o.title))+(o.checklist&&o.checklist.filter(Boolean).length?" ("+o.checklist.filter(Boolean).length+" steps)":"");
   if(!t)return null;
   if(o.op==="check")return (o.done?"Complete: ":"Reopen: ")+n(t.t);
@@ -824,6 +827,12 @@ function applyOp(o){
   if(o.op==="sub"||o.op==="subedit"||o.op==="subdel"){const x=t.s[o.index];if(!x)return false;
     if(o.op==="sub")x.d=!!o.done;else if(o.op==="subedit")x.t=String(o.text);else t.s.splice(o.index,1);touch(t);persist(t);return true}
   return false}
+async function runSchedule(o){
+  if(o.op==="alarm"){if(window.VelumSchedule)return window.VelumSchedule.alarm({title:o.title||"Velum reminder",hour:+o.hour||9,minute:+o.minute||0});alert("On Android, this will open the Clock app to set the alarm.");return false}
+  if(o.op==="timer"){if(window.VelumSchedule)return window.VelumSchedule.timer({title:o.title||"Velum timer",seconds:+o.seconds||300});alert("On Android, this will open the Clock app to set the timer.");return false}
+  if(o.op==="calendar"){if(window.VelumSchedule)return window.VelumSchedule.calendar({title:o.title||"Velum event",start:+o.start||Date.now(),end:+o.end||Date.now()+3600000,notes:o.notes||""});const u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(o.title||"Velum event")+"&details="+encodeURIComponent(o.notes||"");window.open(u,"_blank","noopener");return true}
+  return false
+}
 
 function msgHTML(m,i){
   if(m.r==="u")return '<div class="m u"><div class="uw"><div class="b">'+(m.at&&m.at.length?'<div class="ats">'+m.at.map(n=>"<span>"+esc(n)+"</span>").join("")+"</div>":"")+esc(m.c)+"</div>"+ACT(i,"edit")+"</div></div>";
@@ -894,7 +903,7 @@ async function send(text){
     const out=await ask(hist.slice(-10).concat([{role:"user",content:prompt}]),t=>{const e=$("cb").lastElementChild.querySelector(".b");if(e){e.innerHTML=md(split(t).text)||"";$("cb").scrollTop=$("cb").scrollHeight}},files.filter(f=>f.blob).map(f=>f.blob));
     const s=split(out||"");am.c=s.text||"Done.";
     am.ops=s.ops.map(o=>({o:o,lbl:lbl(o)})).filter(x=>x.lbl);
-    if(cfg.pa&&am.ops.length){am.ops.forEach(x=>{x.done=x.o.op==="delete"?false:applyOp(x.o)});render()}
+    if(cfg.pa&&am.ops.length){am.ops.forEach(x=>{x.done=x.o.op==="delete"||opPerm[x.o.op]==="schedule"?false:applyOp(x.o)});render()}
   }catch(e){am.c=errMsg(e);am.err=e&&e.name!=="AbortError"}
   setBusy(false);saveChat();drawChat()}
 
@@ -927,7 +936,8 @@ $("set").addEventListener("change",e=>{if(["pn","ph","pa"].indexOf(e.target.id)>
 $("stest").onclick=async()=>{const h=$("shint");h.textContent="Testing\u2026";ctrl=new AbortController();
   try{const r=await ask([{role:"user",content:"Reply with the single word OK."}],()=>{});h.textContent="Connected. Reply: "+String(r).slice(0,40)}catch(e){h.textContent=errMsg(e)}};
 $("cb").addEventListener("click",e=>{const b=e.target.closest(".act");if(!b||b.classList.contains("ok"))return;
-  const x=chat[+b.dataset.m].ops[+b.dataset.j];if(applyOp(x.o)){x.done=true;b.classList.add("ok");b.textContent="\u2713 "+x.lbl;saveChat();render()}});
+  const x=chat[+b.dataset.m].ops[+b.dataset.j];
+  (opPerm[x.o.op]==="schedule"?runSchedule(x.o):Promise.resolve(applyOp(x.o))).then(ok=>{if(ok){x.done=true;b.classList.add("ok");b.textContent="\u2713 "+x.lbl;saveChat();render()}}).catch(e=>{chat[+b.dataset.m].err=e;saveChat();drawChat()})});
 $("cb").addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b)return;
   navigator.clipboard.writeText(b.closest(".cd").querySelector("code").textContent).then(()=>{b.textContent="Copied";setTimeout(()=>{b.textContent="Copy"},1400)}).catch(()=>{})});
 /* ---------- App settings ---------- */
