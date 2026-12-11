@@ -772,7 +772,7 @@ h1{font-size:40px;margin-bottom:14px}
 
   /* ---------- Assistant ---------- */
 const AK="dev-today-ai",CK="dev-today-chat";
-let cfg={p:"auto",b:"",m:"",k:"",a:"",pn:true,ph:true,pa:true,sy:"mid",lg:"",px:{add:true,edit:true,check:true,arch:true,del:true},rd:true,rk:true,sh:true},chat=[],busyAI=false,ctrl=null;
+let cfg={p:"auto",b:"",m:"",k:"",a:"",pn:true,ph:true,pa:true,sp:false,sy:"mid",lg:"",px:{add:true,edit:true,check:true,arch:true,del:true,schedule:true},rd:true,rk:true,sh:true},chat=[],busyAI=false,ctrl=null;
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(AK)||"{}"));chat=JSON.parse(localStorage.getItem(CK)||"[]")}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(AK,JSON.stringify(cfg.rk?cfg:Object.assign({},cfg,{k:""})))}catch(e){}};
 const saveChat=()=>{if(!cfg.sh)return;try{localStorage.setItem(CK,JSON.stringify(chat.slice(-40)))}catch(e){}};
@@ -831,9 +831,9 @@ function applyOp(o){
     if(o.op==="sub")x.d=!!o.done;else if(o.op==="subedit")x.t=String(o.text);else t.s.splice(o.index,1);touch(t);persist(t);return true}
   return false}
 async function runSchedule(o){
-  if(o.op==="alarm"){if(window.VelumSchedule)return window.VelumSchedule.alarm({title:o.title||"Velum reminder",hour:+o.hour||9,minute:+o.minute||0});alert("On Android, this will open the Clock app to set the alarm.");return false}
-  if(o.op==="timer"){if(window.VelumSchedule)return window.VelumSchedule.timer({title:o.title||"Velum timer",seconds:+o.seconds||300});alert("On Android, this will open the Clock app to set the timer.");return false}
-  if(o.op==="calendar"){if(window.VelumSchedule)return window.VelumSchedule.calendar({title:o.title||"Velum event",start:+o.start||Date.now(),end:+o.end||Date.now()+3600000,notes:o.notes||""});const u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(o.title||"Velum event")+"&details="+encodeURIComponent(o.notes||"");window.open(u,"_blank","noopener");return true}
+  if(o.op==="alarm"){if(window.VelumSchedule){await window.VelumSchedule.alarm({title:o.title||"Velum reminder",hour:+o.hour||9,minute:+o.minute||0});return true}alert("On Android, this opens the Clock app to set the alarm.");return false}
+  if(o.op==="timer"){if(window.VelumSchedule){await window.VelumSchedule.timer({title:o.title||"Velum timer",seconds:+o.seconds||300});return true}alert("On Android, this opens the Clock app to set the timer.");return false}
+  if(o.op==="calendar"){if(window.VelumSchedule){await window.VelumSchedule.calendar({title:o.title||"Velum event",start:+o.start||Date.now(),end:+o.end||Date.now()+3600000,notes:o.notes||""});return true}const u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(o.title||"Velum event")+"&details="+encodeURIComponent(o.notes||"");window.open(u,"_blank","noopener");return true}
   return false
 }
 
@@ -906,7 +906,7 @@ async function send(text){
     const out=await ask(hist.slice(-10).concat([{role:"user",content:prompt}]),t=>{const e=$("cb").lastElementChild.querySelector(".b");if(e){e.innerHTML=md(split(t).text)||"";$("cb").scrollTop=$("cb").scrollHeight}},files.filter(f=>f.blob).map(f=>f.blob));
     const s=split(out||"");am.c=s.text||"Done.";
     am.ops=s.ops.map(o=>({o:o,lbl:lbl(o)})).filter(x=>x.lbl);
-    if(cfg.pa&&am.ops.length){am.ops.forEach(x=>{x.done=x.o.op==="delete"||opPerm[x.o.op]==="schedule"?false:applyOp(x.o)});render()}
+    if(cfg.pa&&am.ops.length){for(const x of am.ops){if(opPerm[x.o.op]==="schedule"){if(cfg.sp){try{x.done=await runSchedule(x.o);if(x.done)am.c+=(am.c?"\n\n":"")+"Done — opened the phone app successfully."}catch(e){x.done=false}}else x.done=false}else x.done=x.o.op==="delete"?false:applyOp(x.o)}render()}
   }catch(e){am.c=errMsg(e);am.err=e&&e.name!=="AbortError"}
   setBusy(false);saveChat();drawChat()}
 
@@ -942,7 +942,8 @@ $("stest").onclick=async()=>{const h=$("shint");h.textContent="Testing\u2026";ct
   try{const r=await ask([{role:"user",content:"Reply with the single word OK."}],()=>{});h.textContent="Connected. Reply: "+String(r).slice(0,40)}catch(e){h.textContent=errMsg(e)}};
 $("cb").addEventListener("click",e=>{const b=e.target.closest(".act");if(!b||b.classList.contains("ok"))return;
   const x=chat[+b.dataset.m].ops[+b.dataset.j];
-  (opPerm[x.o.op]==="schedule"?runSchedule(x.o):Promise.resolve(applyOp(x.o))).then(ok=>{if(ok){x.done=true;b.classList.add("ok");b.textContent="\u2713 "+x.lbl;saveChat();render()}}).catch(e=>{chat[+b.dataset.m].err=e;saveChat();drawChat()})});
+  if(opPerm[x.o.op]==="schedule"&&!cfg.sp){cfg.sp=true;saveCfg();drawAgx()}
+  (opPerm[x.o.op]==="schedule"?runSchedule(x.o):Promise.resolve(applyOp(x.o))).then(ok=>{if(ok){x.done=true;chat[+b.dataset.m].c+=(chat[+b.dataset.m].c?"\n\n":"")+"Done — opened the phone app successfully.";b.classList.add("ok");b.textContent="\u2713 "+x.lbl;saveChat();drawChat();render()}}).catch(e=>{chat[+b.dataset.m].err=e;saveChat();drawChat()})});
 $("cb").addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b)return;
   navigator.clipboard.writeText(b.closest(".cd").querySelector("code").textContent).then(()=>{b.textContent="Copied";setTimeout(()=>{b.textContent="Copy"},1400)}).catch(()=>{})});
 /* ---------- App settings ---------- */
@@ -963,16 +964,16 @@ applyApp();setTimeout(autoArch,3500);
 const PRE=[["OpenAI","https://api.openai.com/v1","gpt-4o-mini"],["Gemini","https://generativelanguage.googleapis.com/v1beta/openai","gemini-2.0-flash"],["xAI","https://api.x.ai/v1","grok-3-mini"],["OpenRouter","https://openrouter.ai/api/v1","openai/gpt-4o-mini"],["Groq","https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["Ollama","http://localhost:11434/v1","llama3.2"]];
 $("presets").innerHTML=PRE.map((p,i)=>'<button data-i="'+i+'">'+p[0]+"</button>").join("");
 $("presets").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=PRE[+b.dataset.i];cfg.b=p[1];cfg.m=p[2];if(cfg.p==="claude")cfg.p="auto";saveCfg();syncSet();$("shint").textContent=p[0]+" filled in. Check the model name, add your key, then Test connection."};
-const PERM=[["add","Create tasks"],["edit","Edit titles, notes and steps"],["check","Check and uncheck"],["arch","Archive and restore"],["del","Delete","Always asks you to tap first"]];
+const PERM=[["add","Create tasks"],["edit","Edit titles, notes and steps"],["check","Check and uncheck"],["arch","Archive and restore"],["del","Delete","Always asks you to tap first"],["schedule","Create alarms, timers and calendar events","Ask once, then allow future scheduling"]];
 const tg=(a,k,l,v,sub)=>'<label class="tg"><span>'+l+(sub?"<small>"+sub+"</small>":"")+'</span><input type="checkbox" '+a+'="'+k+'"'+(v?" checked":"")+"></label>";
 const sg=(a,k,cur,o)=>'<div class="segs" '+a+'="'+k+'">'+o.map(x=>'<button data-v="'+x[0]+'" aria-pressed="'+(String(cur)===String(x[0]))+'">'+x[1]+"</button>").join("")+"</div>";
-function drawAgx(){$("agx").innerHTML='<h3>Response style</h3>'+sg("data-g","sy",cfg.sy,[["short","Concise"],["mid","Balanced"],["long","Detailed"]])+'<input id="sl" type="text" placeholder="Reply language, e.g. Amharic (optional)" value="'+esc(cfg.lg||"")+'" autocomplete="off"><h3>What it may do</h3><div class="card">'+PERM.map(p=>tg("data-px",p[0],p[1],cfg.px[p[0]]!==false,p[2])).join("")+'</div>';
+function drawAgx(){$("agx").innerHTML='<h3>Response style</h3>'+sg("data-g","sy",cfg.sy,[["short","Concise"],["mid","Balanced"],["long","Detailed"]])+'<input id="sl" type="text" placeholder="Reply language, e.g. Amharic (optional)" value="'+esc(cfg.lg||"")+'" autocomplete="off"><h3>What it may do</h3><div class="card">'+PERM.map(p=>tg("data-px",p[0],p[1],p[0]==="schedule"?cfg.sp:cfg.px[p[0]]!==false,p[2])).join("")+'</div>';
   $("agp").innerHTML='<div class="card">'+tg("data-g2","rd","Redact emails, keys and phone numbers",cfg.rd,"Before anything is sent")+tg("data-g2","rk","Remember API key on this device",cfg.rk,"Off keeps it only until you close the page")+tg("data-g2","sh","Save chat history on this device",cfg.sh)+'</div><button class="pill" id="kclear">Remove API key</button>'}
 $("set").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.id==="kclear"){cfg.k="";$("sk").value="";saveCfg();b.textContent="Key removed";return}
   const g=b.closest("[data-g]");if(g&&b.dataset.v){cfg[g.dataset.g]=b.dataset.v;saveCfg();drawAgx()}});
 $("set").addEventListener("change",e=>{const t=e.target;
-  if(t.dataset.px){cfg.px[t.dataset.px]=t.checked}
+  if(t.dataset.px){if(t.dataset.px==="schedule")cfg.sp=t.checked;else cfg.px[t.dataset.px]=t.checked;drawAgx()}
   else if(t.dataset.g2){cfg[t.dataset.g2]=t.checked;if(t.dataset.g2==="sh"&&!t.checked){try{localStorage.removeItem(CK);localStorage.removeItem(HK)}catch(x){}}if(t.dataset.g2==="rk")saveCfg()}
   saveCfg()});
 $("set").addEventListener("input",e=>{if(e.target.id==="sl"){cfg.lg=e.target.value;saveCfg()}});
