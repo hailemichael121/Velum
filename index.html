@@ -164,7 +164,7 @@ textarea{width:100%;min-height:76px;resize:vertical;font-size:15px;padding:11px 
 .ch{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 18px;border-bottom:1px solid var(--sep)}
 .av{flex:none;width:32px;height:32px;display:block}
 .orb{width:100%;height:100%;display:block}
-.ct{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.model-status{align-self:flex-start;color:var(--muted);font-size:12px;padding:0;text-align:left}
+.ct{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.model-status{align-self:flex-start;color:var(--muted);font-size:12px;padding:0;text-align:left}
 .ct b{font-size:17px}.ct small{color:var(--muted);font-size:12px}
 .ib{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;transition:background .2s}
 .ib:hover{background:rgba(28,28,30,.06)}.ib svg{width:19px;height:19px}
@@ -184,6 +184,7 @@ textarea{width:100%;min-height:76px;resize:vertical;font-size:15px;padding:11px 
 .comp .ib{flex:none;align-self:flex-end}
 .quick-ai{display:none;gap:6px;align-items:center;flex-wrap:wrap;padding:7px 10px;margin-bottom:6px;border-radius:14px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px var(--sep)}.quick-ai.on{display:flex}.quick-ai button{padding:5px 9px;border-radius:99px;font-size:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--sep)}.quick-ai button[aria-pressed="true"]{background:var(--ink);color:#fff}.quick-ai input{min-width:100px;flex:1;border:0;border-radius:9px;padding:6px 8px;background:#fff;box-shadow:inset 0 0 0 1px var(--sep);font-size:12px}.voicebar{display:none;align-items:center;gap:9px;padding:7px 10px;margin-bottom:6px;border-radius:16px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px var(--sep)}.voicebar.on{display:flex}.voicebars{display:flex;align-items:center;gap:3px;height:25px;flex:1}.voicebars i{width:3px;height:8px;border-radius:3px;background:var(--ink);animation:wave .7s ease-in-out infinite alternate}.voicebars i:nth-child(2n){animation-delay:.15s}.voicebars i:nth-child(3n){animation-delay:.3s}@keyframes wave{to{height:22px;opacity:.45}}.voicebar audio{width:0;height:0}.voiceplay{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:12px}
 .ib.on{background:var(--ink);color:#fff;animation:ringp 1.4s infinite}
+.ct .quick-ai{position:absolute;z-index:5;top:42px;left:0;right:0;margin:0}.comp.has-text #cmic{display:none}
 @keyframes ringp{0%{box-shadow:0 0 0 0 rgba(28,28,30,.35)}100%{box-shadow:0 0 0 12px rgba(28,28,30,0)}}
 .menu{position:absolute;left:14px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:5;width:min(300px,calc(100% - 28px));padding:8px;border-radius:22px;background:var(--glass-strong);box-shadow:inset 0 0 0 1px var(--edge),0 18px 50px rgba(30,36,46,.2);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);opacity:0;transform:translateY(10px) scale(.96);transform-origin:bottom left;pointer-events:none;transition:opacity .2s,transform .26s cubic-bezier(.2,.9,.25,1)}
 .menu.open{opacity:1;transform:none;pointer-events:auto}
@@ -505,7 +506,7 @@ h1{font-size:40px;margin-bottom:14px}
 <section class="cp glass" id="cp" aria-label="Assistant">
   <header class="ch">
     <span class="av" id="chav"></span>
-    <div class="ct"><b>Assistant</b><button class="model-status" id="csub" aria-label="Assistant model and API status"></button></div>
+    <div class="ct" id="ct"><b>Assistant</b><button class="model-status" id="csub" aria-label="Assistant model and API status"></button></div>
     <button class="ib" id="chist" aria-label="Chat history"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/></svg></button>
     <button class="ib" id="cnew" aria-label="New chat"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5.5A1.5 1.5 0 004 5.5v9A1.5 1.5 0 005.5 16h9a1.5 1.5 0 001.5-1.5V10M14.5 3.5l2 2L10 12l-3 1 1-3z"/></svg></button>
     <button class="ib" id="cset" aria-label="AI settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h7M15 6h1M4 14h2M10 14h6M13 4v4M8 12v4"/></svg></button>
@@ -541,7 +542,7 @@ h1{font-size:40px;margin-bottom:14px}
     <div class="att" id="att"></div>
     <div class="menu" id="menu"></div>
     <input type="file" id="cimg" accept="image/*" multiple hidden><input type="file" id="cfile" multiple hidden accept=".txt,.md,.csv,.json,.log,.js,.ts,.tsx,.jsx,.py,.sql,.yml,.yaml,.html,.css,.sh,.env,.xml,.java,.go,.rs,text/*">
-    <div class="comp"><button class="ib" id="cplus" aria-label="Attach and skills"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button><textarea id="ci" rows="1" placeholder="Ask about your tasks" aria-label="Message"></textarea><button class="ib" id="cmic" aria-label="Dictate"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0011 0M10 15v2.5"/></svg></button><button class="send" id="cs" aria-label="Send"></button></div>
+    <div class="comp" id="comp"><button class="ib" id="cplus" aria-label="Attach and skills"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button><textarea id="ci" rows="1" placeholder="Ask about your tasks" aria-label="Message"></textarea><button class="ib" id="cmic" aria-label="Hold to dictate, drag up to lock"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0011 0M10 15v2.5"/></svg></button><button class="send" id="cs" aria-label="Send"></button></div>
   </div>
 </section>
 
@@ -787,6 +788,7 @@ const saveChat=()=>{if(!cfg.sh)return;try{localStorage.setItem(CK,JSON.stringify
 const ORB=()=>'<svg class="orb" viewBox="0 0 32 32"><defs><radialGradient id="og" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d5d8de"/><stop offset="1" stop-color="#3b3e45"/></radialGradient></defs><circle cx="16" cy="16" r="12.5" fill="url(#og)"/><circle class="ring" cx="16" cy="16" r="14.8" fill="none" stroke="#1c1c1e" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="20 74"/></svg>';
 const SEND='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14V4M4.5 8.5L9 4l4.5 4.5"/></svg>';
 const STOP='<svg viewBox="0 0 18 18" fill="currentColor"><rect x="4.5" y="4.5" width="9" height="9" rx="2"/></svg>';
+$("ct").appendChild($("quickai"));
 const SYS='You are the assistant inside a developer’s personal daily to-do app. Be concise, practical and warm. Reply in short paragraphs and - bullets, with no headings or tables. Use only the task state provided and never invent tasks or ids. To change the list, end your reply with one fenced block named actions, exactly like:\n```actions\n[{"op":"add","title":"","summary":"","tag":"","checklist":[""]},{"op":"check","id":"","done":true},{"op":"items","id":"","items":[""]},{"op":"archive","id":""},{"op":"restore","id":""},{"op":"update","id":"","title":"","summary":"","tag":"","notes":"","appendNotes":""},{"op":"sub","id":"","index":0,"done":true},{"op":"subedit","id":"","index":0,"text":""},{"op":"subdel","id":"","index":0},{"op":"delete","id":""},{"op":"alarm","title":"","hour":9,"minute":0},{"op":"timer","title":"","seconds":300},{"op":"calendar","title":"","start":0,"end":0,"notes":""}]\n```\nAlarm opens the phone Clock app, timer opens the phone Timer app, and calendar opens the phone Calendar event form. These always require the user to tap the confirmation action. You can read user-attached files and images. Changes to the list are ';
 const CHIPS=[["Focus pick","Pick the single best task to do right now and give me the first concrete step."],["Weekly review","Review what I finished, what is stuck and what to carry over. Suggest what to archive."],["Plan my day","Plan my day from my open tasks. Suggest an order and rough time blocks."],["Prioritize","Prioritize my open tasks. Tell me what to start with and why."],["Break one down","Pick my most complex open task and break it into a clear checklist. Add the steps to it."],["Tidy list","Find duplicate, stale or vague tasks and suggest clean-ups. Use actions only where clearly right, never delete."],["Standup","Write a short standup update: what I finished recently, what is in progress, and blockers to check."],["Add a task","\u0000Add a task: "]];
 
@@ -942,10 +944,10 @@ $("quickai").onclick=e=>{const b=e.target.closest("[data-qp]");if(!b)return;cfg.
 $("cnew").onclick=()=>{if(busyAI&&ctrl)ctrl.abort();stash();chat=[];saveChat();$("cp").classList.remove("sets","hists");drawChat()};
 $("sclear").onclick=()=>{try{localStorage.removeItem(HK)}catch(e){}hs=[];if(busyAI&&ctrl)ctrl.abort();stash();chat=[];saveChat();$("cp").classList.remove("sets");drawChat()};
 $("cs").onclick=()=>busyAI?ctrl.abort():send();
-$("ci").addEventListener("input",grow);
+$("ci").addEventListener("input",()=>{$("comp").classList.toggle("has-text",!!$("ci").value.trim());grow()});
 $("ci").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){e.preventDefault();send()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeChat()});
-$("prov").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.p=b.dataset.p;if(cfg.p==="custom")loadProfile();saveCfg();syncSet()};
+$("prov").onclick=e=>{const b=e.target.closest("button");if(!b)return;saveProfile();cfg.p=b.dataset.p;if(cfg.p==="custom")loadProfile();saveCfg();syncSet()};
 $("profiles").onclick=e=>{const b=e.target.closest("button[data-cp]");if(!b)return;if(b.dataset.cp==="new"){const id="custom-"+(Object.keys(cfg.profiles).length+1);cfg.cp=id;cfg.profiles[id]={name:"Custom API "+(Object.keys(cfg.profiles).length+1)};cfg.p="custom";loadProfile();saveCfg();syncSet();return}saveProfile();cfg.cp=b.dataset.cp;loadProfile();saveCfg();syncSet()};
 $("set").addEventListener("input",e=>{const k={sb:"b",sm:"m",sk:"k",sa:"a"}[e.target.id];if(k){cfg[k]=e.target.value.trim?e.target.value:"";if(k==="b"||k==="m"||k==="k")saveProfile();saveCfg();if(k==="m")syncSet()}});
 $("set").addEventListener("change",e=>{if(["pn","ph","pa"].indexOf(e.target.id)>-1){cfg[e.target.id]=e.target.checked;saveCfg()}});
@@ -1256,12 +1258,20 @@ const setTxt=x=>{$("ci").value=(b0?b0+" ":"")+x;grow()};
 if(!SR)$("cmic").style.display="none";
 (async()=>{try{DICT=window.claude&&await claude.use("dictation")}catch(e){}
   if(DICT){$("cmic").style.display="";DICT.onPartial(({text})=>setTxt(acc+text));DICT.onFinal(({text})=>{acc+=text+" ";setTxt(acc)});DICT.onState(({state})=>{if(state==="idle")micUI(false)})}})();
-$("cmic").onclick=()=>{
+let micHold=null,micLocked=false,micDownY=0;
+const stopMic=()=>{if(DICT)DICT.stop();if(rec)rec.stop();stopAudio();micUI(false);micLocked=false};
+const startMic=()=>{
+  if(micOn)return;
   if(micOn){if(DICT)DICT.stop();if(rec)rec.stop();stopAudio();micUI(false);return}
   b0=$("ci").value.trim();acc="";
   if(DICT){DICT.start().then(()=>micUI(true)).catch(()=>micUI(false));return}
   if(SR){rec=new SR();rec.interimResults=true;rec.continuous=true;rec.lang=navigator.language||"en-US";
-    rec.onresult=e=>{let x="";for(const r of e.results)x+=r[0].transcript;setTxt(x)};rec.onend=()=>micUI(false);rec.onerror=()=>micUI(false);try{rec.start();micUI(true)}catch(e){micUI(false)}}else{startAudio().then(ok=>micUI(ok))}};
+    rec.onresult=e=>{let x="";for(const r of e.results)x+=r[0].transcript;setTxt(x)};rec.onend=()=>{if(!micLocked)micUI(false)};rec.onerror=()=>{if(!micLocked)micUI(false)};try{rec.start();micUI(true)}catch(e){micUI(false)}}else{startAudio().then(ok=>micUI(ok))}};
+$("cmic").onclick=()=>{if(micOn&&!micLocked)stopMic();else if(!micOn)startMic()};
+$("cmic").addEventListener("pointerdown",e=>{e.preventDefault();micDownY=e.clientY;micHold=setTimeout(()=>{if(!micOn)startMic()},260);$("cmic").setPointerCapture?.(e.pointerId)});
+$("cmic").addEventListener("pointermove",e=>{if(micHold&&micDownY-e.clientY>70&&micOn){micLocked=true;clearTimeout(micHold);micHold=null;$("cmic").setAttribute("aria-label","Recording locked — tap to stop")}});
+$("cmic").addEventListener("pointerup",e=>{clearTimeout(micHold);micHold=null;if(micOn&&!micLocked)stopMic()});
+$("cmic").addEventListener("pointercancel",()=>{clearTimeout(micHold);micHold=null;if(micOn&&!micLocked)stopMic()});
 
   /* Sync across devices when signed in; otherwise this device only. */
   (async()=>{
