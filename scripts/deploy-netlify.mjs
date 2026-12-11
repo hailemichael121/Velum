@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..')
-const site = process.env.NETLIFY_SITE_ID || '7ce08202-5993-4078-a37f-fe282b26b9dd'
+const site = process.env.NETLIFY_SITE_ID || 'c2d49e2d-132d-405e-a3d1-7ce7604a28ca'
 const run = (command, args) => {
   const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' })
   if (result.status !== 0) process.exit(result.status ?? 1)
