@@ -164,7 +164,7 @@ textarea{width:100%;min-height:76px;resize:vertical;font-size:15px;padding:11px 
 .ch{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 18px;border-bottom:1px solid var(--sep)}
 .av{flex:none;width:32px;height:32px;display:block}
 .orb{width:100%;height:100%;display:block}
-.ct{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.ct{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.model-status{align-self:flex-start;color:var(--muted);font-size:12px;padding:0;text-align:left}
 .ct b{font-size:17px}.ct small{color:var(--muted);font-size:12px}
 .ib{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;transition:background .2s}
 .ib:hover{background:rgba(28,28,30,.06)}.ib svg{width:19px;height:19px}
@@ -182,6 +182,7 @@ textarea{width:100%;min-height:76px;resize:vertical;font-size:15px;padding:11px 
 .at span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at button{padding:2px 5px;color:var(--muted)}
 .at.ld .fi,.at.ld img{background:linear-gradient(90deg,rgba(28,28,30,.06) 30%,rgba(28,28,30,.16) 50%,rgba(28,28,30,.06) 70%);background-size:200% 100%;animation:shm 1.2s linear infinite}
 .comp .ib{flex:none;align-self:flex-end}
+.quick-ai{display:none;gap:6px;align-items:center;flex-wrap:wrap;padding:7px 10px;margin-bottom:6px;border-radius:14px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px var(--sep)}.quick-ai.on{display:flex}.quick-ai button{padding:5px 9px;border-radius:99px;font-size:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--sep)}.quick-ai button[aria-pressed="true"]{background:var(--ink);color:#fff}.quick-ai input{min-width:100px;flex:1;border:0;border-radius:9px;padding:6px 8px;background:#fff;box-shadow:inset 0 0 0 1px var(--sep);font-size:12px}.voicebar{display:none;align-items:center;gap:9px;padding:7px 10px;margin-bottom:6px;border-radius:16px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px var(--sep)}.voicebar.on{display:flex}.voicebars{display:flex;align-items:center;gap:3px;height:25px;flex:1}.voicebars i{width:3px;height:8px;border-radius:3px;background:var(--ink);animation:wave .7s ease-in-out infinite alternate}.voicebars i:nth-child(2n){animation-delay:.15s}.voicebars i:nth-child(3n){animation-delay:.3s}@keyframes wave{to{height:22px;opacity:.45}}.voicebar audio{width:0;height:0}.voiceplay{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:12px}
 .ib.on{background:var(--ink);color:#fff;animation:ringp 1.4s infinite}
 @keyframes ringp{0%{box-shadow:0 0 0 0 rgba(28,28,30,.35)}100%{box-shadow:0 0 0 12px rgba(28,28,30,0)}}
 .menu{position:absolute;left:14px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:5;width:min(300px,calc(100% - 28px));padding:8px;border-radius:22px;background:var(--glass-strong);box-shadow:inset 0 0 0 1px var(--edge),0 18px 50px rgba(30,36,46,.2);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);opacity:0;transform:translateY(10px) scale(.96);transform-origin:bottom left;pointer-events:none;transition:opacity .2s,transform .26s cubic-bezier(.2,.9,.25,1)}
@@ -504,7 +505,7 @@ h1{font-size:40px;margin-bottom:14px}
 <section class="cp glass" id="cp" aria-label="Assistant">
   <header class="ch">
     <span class="av" id="chav"></span>
-    <div class="ct"><b>Assistant</b><small id="csub"></small></div>
+    <div class="ct"><b>Assistant</b><button class="model-status" id="csub" aria-label="Assistant model and API status"></button></div>
     <button class="ib" id="chist" aria-label="Chat history"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/></svg></button>
     <button class="ib" id="cnew" aria-label="New chat"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5.5A1.5 1.5 0 004 5.5v9A1.5 1.5 0 005.5 16h9a1.5 1.5 0 001.5-1.5V10M14.5 3.5l2 2L10 12l-3 1 1-3z"/></svg></button>
     <button class="ib" id="cset" aria-label="AI settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h7M15 6h1M4 14h2M10 14h6M13 4v4M8 12v4"/></svg></button>
@@ -533,6 +534,8 @@ h1{font-size:40px;margin-bottom:14px}
     </div></details>
   </div>
   <div class="cf">
+    <div class="quick-ai" id="quickai"><button data-qp="auto">Auto</button><button data-qp="claude">Built-in</button><button data-qp="custom">Custom API</button><input id="quickmodel" placeholder="Model" aria-label="Model"><input id="quickkey" type="password" placeholder="API key" aria-label="API key"><button id="quicksave">Save</button></div>
+    <div class="voicebar" id="voicebar"><div class="voicebars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="voiceplay" id="voiceplay" aria-label="Play recording">▶</button><audio id="voiceaudio"></audio></div>
     <div class="chips" id="chips"></div>
     <div class="att" id="att"></div>
     <div class="menu" id="menu"></div>
@@ -912,7 +915,8 @@ function syncSet(){
   ["pn","ph","pa"].forEach(k=>{$(k).checked=!!cfg[k]});
   [].forEach.call($("prov").children,b=>b.setAttribute("aria-pressed",b.dataset.p===cfg.p));
   $("cust").style.display=cfg.p==="claude"?"none":"block";drawAgx();
-  $("csub").textContent=cfg.p==="custom"?(cfg.m||"Custom API"):cfg.p==="claude"?"Claude \u00b7 built-in":"Auto";
+  $("csub").textContent=(cfg.p==="custom"?(cfg.m||"Custom API"):cfg.p==="claude"?"Claude \u00b7 built-in":"Auto")+(cfg.k?" \u00b7 API key set":"");
+  $("quickmodel").value=cfg.m||"";$("quickkey").value=cfg.k||"";[].forEach.call($("quickai").querySelectorAll("[data-qp]"),b=>b.setAttribute("aria-pressed",b.dataset.qp===cfg.p));
   builtin().then(v=>{if(cfg.p==="auto")$("csub").textContent=v?"Claude \u00b7 built-in":(cfg.m||"Custom API");
     $("shint").textContent=v?"Built-in Claude is available and needs no key. Add a custom API as a backup for when this page is opened elsewhere.":"Built-in Claude isn\u2019t available here. That is normal when this page is opened outside claude.ai or shared as plain HTML. Add a custom OpenAI-compatible API below and Auto will use it."})}
 const openChat=()=>{document.body.classList.add("chat-on");syncSet();drawChat();if(matchMedia("(pointer:fine)").matches)setTimeout(()=>$("ci").focus(),420)};
@@ -923,7 +927,8 @@ $("chips").innerHTML=CHIPS.map((c,i)=>'<button data-i="'+i+'">'+c[0]+"</button>"
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=CHIPS[+b.dataset.i][1];
   if(p[0]==="\u0000"){$("ci").value=p.slice(1);grow();$("ci").focus()}else send(p)});
 $("ai").onclick=()=>{openChat();if(window.maybeContextTour)maybeContextTour("ai")};$("cmin").onclick=closeChat;$("cx").onclick=closeChat;$("cscrim").onclick=closeChat;
-$("cset").onclick=()=>$("cp").classList.toggle("sets");
+$("csub").onclick=()=>$("quickai").classList.toggle("on");$("cset").onclick=()=>$("cp").classList.toggle("sets");
+$("quickai").onclick=e=>{const b=e.target.closest("[data-qp]");if(!b)return;cfg.p=b.dataset.qp;saveCfg();syncSet()};$("quicksave").onclick=()=>{cfg.m=$("quickmodel").value.trim();cfg.k=$("quickkey").value.trim();saveCfg();syncSet();$("quickai").classList.remove("on")};
 $("cnew").onclick=()=>{if(busyAI&&ctrl)ctrl.abort();stash();chat=[];saveChat();$("cp").classList.remove("sets","hists");drawChat()};
 $("sclear").onclick=()=>{try{localStorage.removeItem(HK)}catch(e){}hs=[];if(busyAI&&ctrl)ctrl.abort();stash();chat=[];saveChat();$("cp").classList.remove("sets");drawChat()};
 $("cs").onclick=()=>busyAI?ctrl.abort():send();
@@ -1230,15 +1235,19 @@ $("cp").addEventListener("paste",e=>{const fs=[...(e.clipboardData&&e.clipboardD
 $("cp").addEventListener("dragover",e=>e.preventDefault());
 $("cp").addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();addFiles(e.dataTransfer.files)}});
 
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let DICT=null,rec=null,micOn=false,b0="",acc="";
-const micUI=on=>{micOn=on;$("cmic").classList.toggle("on",on)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let DICT=null,rec=null,micOn=false,b0="",acc="",audioRec=null,audioChunks=[];
+const micUI=on=>{micOn=on;$("cmic").classList.toggle("on",on);$("voicebar").classList.toggle("on",on||!!$("voiceaudio").src)};
+const startAudio=async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});audioChunks=[];audioRec=new MediaRecorder(stream);audioRec.ondataavailable=e=>{if(e.data.size)audioChunks.push(e.data)};audioRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const u=URL.createObjectURL(new Blob(audioChunks,{type:"audio/webm"}));$("voiceaudio").src=u;$("voicebar").classList.add("on")};audioRec.start()}catch(e){audioRec=null}};
+const stopAudio=()=>{if(audioRec&&audioRec.state!=="inactive")audioRec.stop()};
+$("voiceplay").onclick=()=>{const a=$("voiceaudio");if(a.paused)a.play();else a.pause()};
 const setTxt=x=>{$("ci").value=(b0?b0+" ":"")+x;grow()};
 if(!SR)$("cmic").style.display="none";
 (async()=>{try{DICT=window.claude&&await claude.use("dictation")}catch(e){}
   if(DICT){$("cmic").style.display="";DICT.onPartial(({text})=>setTxt(acc+text));DICT.onFinal(({text})=>{acc+=text+" ";setTxt(acc)});DICT.onState(({state})=>{if(state==="idle")micUI(false)})}})();
 $("cmic").onclick=()=>{
-  if(micOn){if(DICT)DICT.stop();if(rec)rec.stop();micUI(false);return}
+  if(micOn){if(DICT)DICT.stop();if(rec)rec.stop();stopAudio();micUI(false);return}
   b0=$("ci").value.trim();acc="";
+  void startAudio();
   if(DICT){DICT.start().catch(()=>micUI(false));micUI(true);return}
   if(SR){rec=new SR();rec.interimResults=true;rec.continuous=true;rec.lang=navigator.language||"en-US";
     rec.onresult=e=>{let x="";for(const r of e.results)x+=r[0].transcript;setTxt(x)};rec.onend=()=>micUI(false);rec.onerror=()=>micUI(false);rec.start();micUI(true)}};
