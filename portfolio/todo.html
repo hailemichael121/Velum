@@ -5,6 +5,7 @@
 <title>Today</title>
 <meta name="claude:search" content="A minimal daily to-do list for a software developer in a white liquid glass, iPhone-style design. Large title, search, tabs for Open, Done and Archive, tap a task to expand notes, subtasks and created and updated times. Tasks sync across devices when signed in.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
   --bg:#e9ebee;--ink:#1c1c1e;--muted:#7a7f87;--sep:rgba(28,28,30,.09);
@@ -379,7 +380,7 @@ h1{font-size:40px;margin-bottom:14px}
 </style>
 </head>
 <body>
-<div class="nav" id="nav"><span class="t">Today</span><button class="act" id="navact" style="visibility:hidden">Archive all</button></div>
+<div class="nav" id="nav"><span class="t">Today</span><button class="act" id="install" style="display:none">Install app</button><button class="act" id="navact" style="visibility:hidden">Archive all</button></div>
 
 <main>
   <div class="dr"><button class="date" id="date" aria-label="Open calendar"></button><div class="dg"><button class="ib" id="gear" aria-label="Settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h8M16 6h0M4 14h0M8 14h8"/><circle cx="14" cy="6" r="2"/><circle cx="6" cy="14" r="2"/></svg></button><button class="ib" id="help" aria-label="Replay tour"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><path d="M8 8a2 2 0 113 1.7c-.7.4-1 .8-1 1.5M10 14h.01"/></svg></button></div></div>
@@ -1003,6 +1004,10 @@ $("cmic").onclick=()=>{
       },()=>{});
     }catch(e){}
   })();
+  let deferredInstall=null;
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("install").style.display="block"});
+  $("install").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("install").style.display="none"};
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 })();
 </script>
 </body>

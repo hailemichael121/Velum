@@ -21,6 +21,7 @@
     "release:mobile": "npm run android:release",
     "release:apk": "npm run release:mobile && cp -f android/app/build/outputs/apk/release/app-release.apk \"$HOME/Desktop/Velum.apk\"",
     "release:prepare": "node scripts/prepare-release.mjs",
+    "deploy:netlify": "node scripts/deploy-netlify.mjs",
     "build:desktop": "npm run release:apk",
     "cap:run:android": "npm run build:mobile && npx cap run android"
   },
