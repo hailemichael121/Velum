@@ -481,7 +481,12 @@ h1{font-size:40px;margin-bottom:14px}
 </style>
 </head>
 <body>
+<style>
+.install-card{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:90;width:min(430px,calc(100% - 28px));display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--edge);border-radius:20px;background:rgba(250,251,252,.94);box-shadow:0 16px 44px rgba(30,36,46,.2);backdrop-filter:blur(24px);transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.install-card.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}.install-card img{width:36px;height:36px;border-radius:10px}.install-copy{flex:1;min-width:0}.install-copy b{display:block;font-size:14px}.install-copy span{display:block;color:var(--muted);font-size:12px;margin-top:2px}.install-card button{border-radius:99px;padding:8px 12px;font-size:13px;font-weight:700;background:var(--ink);color:#fff}.install-card .install-close{padding:4px 7px;background:transparent;color:var(--muted);font-size:18px}
+</style>
 <div class="splash" id="splash" aria-hidden="true"><div class="sm"><img src="/velum-logo.png" alt=""><b>Velum</b></div></div>
+<aside class="install-card" id="install-card" aria-live="polite"><img src="/velum-logo.png" alt=""><div class="install-copy"><b>Install Velum</b><span id="install-copy">Keep your tasks and habits one tap away.</span></div><button id="install-go">Install</button><button class="install-close" id="install-close" aria-label="Dismiss install prompt">×</button></aside>
 <div class="nav" id="nav"><button class="brand" id="brand" aria-label="Velum home"><img src="/velum-logo.png" alt=""><span>Velum</span></button><span class="t">Today</span></div>
 
 <main>
@@ -497,6 +502,7 @@ h1{font-size:40px;margin-bottom:14px}
     <button data-f="open" aria-pressed="true" aria-label="Open" title="Open"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/></svg><span class="lb">Open</span></button>
     <button data-f="done" aria-pressed="false" aria-label="Done" title="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M7 10.2l2.2 2.2L13.2 8"/></svg><span class="lb">Done</span></button>
     <button data-f="archive" aria-pressed="false" aria-label="Archive" title="Archive"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="4" rx="1.5"/><path d="M4.5 8v6.5a1.5 1.5 0 001.5 1.5h8a1.5 1.5 0 001.5-1.5V8M8 11.5h4"/></svg><span class="lb">Archive</span></button>
+    <button data-f="streaks" aria-pressed="false" aria-label="Streaks" title="Streaks"><span class="lb">Streaks</span></button>
   </div>
   <button class="ai glass" id="ai" aria-label="Assistant"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
   <button class="plus glass" id="plus" aria-label="New task"><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 4v14M4 11h14"/></svg></button>
@@ -521,7 +527,7 @@ h1{font-size:40px;margin-bottom:14px}
       <div class="segs" id="profiles" aria-label="Saved API profiles"></div>
       <div id="cust">
         <div class="chips" id="presets"></div>
-        <div class="card"><input id="sb" type="text" placeholder="Base URL, e.g. https://api.x.ai/v1" autocomplete="off" autocapitalize="off"><input id="sm" type="text" placeholder="Model name" autocomplete="off" autocapitalize="off"><input id="sk" type="password" placeholder="API key" autocomplete="off"></div>
+        <div class="card"><input id="sb" type="text" placeholder="Base URL, e.g. https://integrate.api.nvidia.com/v1" autocomplete="off" autocapitalize="off"><input id="sm" type="text" placeholder="Model name, e.g. nvidia/nemotron-3.5-super-vl-120b-a12b" autocomplete="off" autocapitalize="off"><input id="sk" type="password" placeholder="API key" autocomplete="off"></div>
         <button class="pill" id="stest">Test connection</button>
       </div>
       <p class="hint" id="shint"></p>
@@ -557,6 +563,8 @@ h1{font-size:40px;margin-bottom:14px}
     <input id="nh" placeholder="Checklist heading, e.g. What to verify" autocomplete="off">
     <textarea id="ns" placeholder="Checklist, one item per line"></textarea>
     <textarea id="nn" placeholder="Notes"></textarea>
+    <label class="tg"><span>Repeating todo<small>Returns on its scheduled days and tracks a streak</small></span><input type="checkbox" id="nr"></label>
+    <div id="repeat-options" style="display:none"><div class="segs" id="repeat-rule"><button type="button" data-r="daily" aria-pressed="true">Daily</button><button type="button" data-r="weekdays">Weekdays</button><button type="button" data-r="weekly">Selected days</button></div><div class="chips" id="repeat-days"><button type="button" data-day="1">Mon</button><button type="button" data-day="2">Tue</button><button type="button" data-day="3">Wed</button><button type="button" data-day="4">Thu</button><button type="button" data-day="5">Fri</button><button type="button" data-day="6">Sat</button><button type="button" data-day="0">Sun</button></div></div>
   </div>
 </div>
 
@@ -575,7 +583,7 @@ h1{font-size:40px;margin-bottom:14px}
   const $=id=>document.getElementById(id);
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  let tasks=[],tab="open",q="",live=false,base="",DB=null,pending=false,dragging=false,widgetSync=null;
+  let tasks=[],habits=[],habitLogs={},tab="open",q="",live=false,base="",DB=null,pending=false,dragging=false,widgetSync=null;
   let sort="manual";try{if(localStorage.getItem(KEY+"-sort")==="time")sort="time"}catch(e){}
   const ord=t=>t.o===undefined?-t.c:t.o;
   let lastPtr=0;const dirty={};
@@ -587,7 +595,15 @@ h1{font-size:40px;margin-bottom:14px}
   const openIds=new Set(),editIds=new Set(),timers={};
 
   try{const r=localStorage.getItem(KEY);if(r)tasks=JSON.parse(r)}catch(e){}
+  try{habits=JSON.parse(localStorage.getItem("velum-habits-v1")||"[]");habitLogs=JSON.parse(localStorage.getItem("velum-habit-logs-v1")||"{}")}catch(e){}
   const cache=()=>{try{localStorage.setItem(KEY,JSON.stringify(tasks))}catch(e){}};
+  const saveHabits=()=>{try{localStorage.setItem("velum-habits-v1",JSON.stringify(habits));localStorage.setItem("velum-habit-logs-v1",JSON.stringify(habitLogs))}catch(e){};if(typeof syncNativeWidgets==="function")syncNativeWidgets()};
+  const localKey=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+  const todayKey=()=>localKey(Date.now());
+  const scheduled=(h,k)=>{const d=new Date(k+"T12:00:00"),r=h.rule||"daily";if(h.start&&k<h.start)return false;if(h.end&&k>h.end)return false;if(r==="weekdays")return d.getDay()>0&&d.getDay()<6;if(r==="weekly")return (h.days||[]).includes(d.getDay());return true};
+  const habitLog=(h,k)=>habitLogs[h.id+"|"+k]||null;
+  const habitStreak=h=>{let n=0,d=new Date();d.setHours(12,0,0,0);for(let i=0;i<370;i++){const k=localKey(d.getTime()),l=habitLog(h,k);if(scheduled(h,k)){if(l?.status==="done")n++;else if(l?.status==="skipped"){}else break}d.setDate(d.getDate()-1)}return n};
+  const habitVirtuals=()=>habits.filter(h=>!h.archived&&scheduled(h,todayKey())).map(h=>{const l=habitLog(h,todayKey());return {id:"habit:"+h.id,t:h.title,m:h.summary||"",g:h.tag||"Daily",h:"Subtasks",s:(h.subtasks||[]).map((x,i)=>({t:typeof x==="string"?x:x,d:!!l?.subtasks?.[i]})),d:l?.status==="done",a:false,c:h.createdAt||Date.now(),u:h.updatedAt||Date.now(),f:l?.completedAt||0,habit:h};});
   const clean=t=>Object.assign({t:t.t,m:t.m||"",g:t.g||"",h:t.h||"",n:t.n||"",s:t.s||[],d:!!t.d,a:!!t.a,c:t.c,u:t.u,f:t.f||0},t.o===undefined?{}:{o:t.o});
   function persist(t,delay){
     cache();if(widgetSync)widgetSync();dirty[t.id]=Date.now()+5000;if(!DB)return;
@@ -612,7 +628,7 @@ h1{font-size:40px;margin-bottom:14px}
   function taskHTML(t){
     const sd=t.s.filter(x=>x.d).length,open=openIds.has(t.id);
     const subs=t.s.map((x,i)=>`<div class="sub${x.d?" done":""}"><button class="chk" data-a="subchk" data-i="${i}" aria-label="Toggle subtask">${CHECK}</button><span>${esc(x.t)}</span><button class="x" data-a="subdel" data-i="${i}" aria-label="Remove subtask">&times;</button></div>`).join("");
-    const ed=editIds.has(t.id),acts='<button data-a="edit">'+(ed?"Done":"Edit")+'</button>'+(t.a?'<button data-a="restore">Restore</button><button class="del" data-a="del">Delete</button>':'<button data-a="arch">Archive</button>');
+    const ed=editIds.has(t.id),acts=t.habit?'<button data-a="skip">Skip today</button><button data-a="edit">Edit</button>':'<button data-a="edit">'+(ed?"Done":"Edit")+'</button>'+(t.a?'<button data-a="restore">Restore</button><button class="del" data-a="del">Delete</button>':'<button data-a="arch">Archive</button>');
     return `<div class="task${t.d?" done":""}${open?" open":""}${ed?" editing":""}" data-id="${t.id}">
       <div class="row"><button class="chk" data-a="chk" aria-label="Mark done">${CHECK}</button>
       <div class="main"><button class="title" data-a="open" aria-expanded="${open}">${esc(t.t)}</button><button class="sum" data-a="open">${esc(t.m||"")}</button></div>
@@ -628,11 +644,17 @@ h1{font-size:40px;margin-bottom:14px}
       </div></div></div>`;
   }
 
+  function renderStreaks(){
+    const rows=habits.filter(h=>!h.archived).map(h=>{const s=habitStreak(h),done=Object.keys(habitLogs).filter(k=>k.startsWith(h.id+"|")&&habitLogs[k].status==="done").length;return '<div class="task glass"><div class="row"><div class="main"><b class="title">'+esc(h.title)+'</b><span class="sum">'+esc(h.summary||"Repeating todo")+'</span></div><div class="side"><span class="tag">'+s+' day streak</span><span class="meta">'+done+' completed</span></div></div></div>'}).join("");
+    $("list").innerHTML='<div class="group">'+(rows||'<div class="empty">No repeating todos yet. Add one with the + button.</div>')+'</div>';
+    $("h1").textContent="Streaks";document.querySelector("#nav .t").textContent="Streaks";
+  }
   function render(){
     const live_=tasks.filter(t=>!t.a),done=live_.filter(t=>t.d).length;
     $("fill").style.width=(live_.length?done/live_.length*100:0)+"%";$("fill").parentNode.classList.toggle("full",live_.length>0&&done===live_.length);
     $("count").textContent=(live_.length?(done===live_.length?"All done \u2713":done+" of "+live_.length+" done"):"Nothing planned yet")+(live?" \u00b7 Synced":"");
-    const list=tasks.filter(t=>inTab(t)&&hit(t)&&dayOk(t)).sort(sort==="manual"?(a,b)=>ord(a)-ord(b):(a,b)=>tab==="done"?(b.f||0)-(a.f||0):tab==="archive"?b.u-a.u:b.c-a.c);
+    if(tab==="streaks"){renderStreaks();return}
+    const all=[...habitVirtuals(),...tasks],list=all.filter(t=>t.habit?!q&&tab==="open":inTab(t)&&hit(t)&&dayOk(t)).sort((a,b)=>a.habit? -1 : sort==="manual"?ord(a)-ord(b):tab==="done"?(b.f||0)-(a.f||0):tab==="archive"?b.u-a.u:b.c-a.c);
     $("sort").innerHTML='<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V2M2 4l2-2 2 2M8 2v8M6 8l2 2 2-2"/></svg>'+(sort==="manual"?"Manual":"By time");
     $("sort").setAttribute("aria-label",sort==="manual"?"Manual order. Tap to sort by time":"Sorted by time. Tap for your manual order");
     const emptyIcon='<div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5h14v11H5zM8 4.5h8M8 12h8M8 15.5h5"/></svg></div>';
@@ -645,7 +667,7 @@ h1{font-size:40px;margin-bottom:14px}
     $("list").innerHTML='<div class="group glass">'+(list.length?list.map(taskHTML).join(""): '<div class="empty">'+empty+'</div>')+"</div>";
     if(widgetSync)widgetSync();
   }
-  const find=el=>{const n=el.closest(".task");return n?tasks.find(t=>t.id===n.dataset.id):null};
+  const find=el=>{const n=el.closest(".task");if(!n)return null;return tasks.find(t=>t.id===n.dataset.id)||habitVirtuals().find(t=>t.id===n.dataset.id)};
 
   $("list").addEventListener("click",e=>{
     const empty=e.target.closest("[data-empty]");
@@ -653,6 +675,13 @@ h1{font-size:40px;margin-bottom:14px}
     let b=e.target.closest("[data-a]");if(!b){const rw=e.target.closest(".row");if(rw)b=rw.querySelector(".title")}if(!b)return;
     const t=find(b);if(!t)return;
     const a=b.dataset.a,i=+b.dataset.i,li=b.closest(".task");
+    if(t.habit){
+      const h=t.habit,k=todayKey(),old=habitLog(h,k)||{},next=a==="chk"?(old.status==="done"?null:"done"):old.status;
+      if(a==="chk"){if(next)habitLogs[h.id+"|"+k]={date:k,status:next,completedAt:Date.now(),subtasks:t.s.map(x=>!!x.d)};else delete habitLogs[h.id+"|"+k];saveHabits();render();return}
+      if(a==="subchk"){const state=Object.assign({},old,{date:k,status:old.status==="done"?"done":"in-progress",subtasks:t.s.map(x=>!!x.d)});habitLogs[h.id+"|"+k]=state;saveHabits();render();return}
+      if(a==="skip"){habitLogs[h.id+"|"+k]={date:k,status:"skipped",completedAt:Date.now(),subtasks:t.s.map(x=>!!x.d)};saveHabits();render();return}
+      return;
+    }
     if(a==="open"){const o=li.classList.toggle("open");o?openIds.add(t.id):openIds.delete(t.id);
       li.querySelector(".title").setAttribute("aria-expanded",o);return}
     if(a==="edit"){const on=li.classList.toggle("editing");on?editIds.add(t.id):editIds.delete(t.id);b.textContent=on?"Done":"Edit";return}
@@ -751,17 +780,21 @@ h1{font-size:40px;margin-bottom:14px}
   function showToday(){q="";$("q").value="";sbox.classList.remove("focus");selDay=null;selDate=null;setHead();setTab("open");scrollTo({top:0,behavior:"smooth"})}
 
   function openSheet(){document.body.classList.add("show");setTimeout(()=>$("new").focus(),260)}
-  function closeSheet(){document.body.classList.remove("show");$("new").value="";["nm","ng","nh","ns","nn"].forEach(id=>{$(id).value=""});document.querySelector(".sheet").classList.remove("more");$("more").classList.remove("on");$("new").blur()}
+  function closeSheet(){document.body.classList.remove("show");$("new").value="";["nm","ng","nh","ns","nn"].forEach(id=>{$(id).value=""});$("nr").checked=false;$("repeat-options").style.display="none";document.querySelector(".sheet").classList.remove("more");$("more").classList.remove("on");$("new").blur()}
   $("more").onclick=()=>{const s=document.querySelector(".sheet"),on=s.classList.toggle("more");$("more").classList.toggle("on",on);$("more").setAttribute("aria-expanded",on)};
   function add(){
     const v=$("new").value.trim();if(!v)return;
     const now=Date.now(),val=id=>$(id).value.trim(),
       s=$("ns").value.split("\n").map(x=>x.replace(/^\s*(?:[-*\u2022]|\d+[.)])\s*/,"").trim()).filter(Boolean).map(x=>({t:x,d:false})),
       t={id:uid(),t:v,m:val("nm"),g:val("ng"),h:val("nh"),n:$("nn").value.trim(),s:s,d:false,a:false,c:now,u:now,f:0};
+    if($("nr").checked){const rule=document.querySelector("#repeat-rule button[aria-pressed=true]")?.dataset.r||"daily";habits.push({id:uid(),title:v,summary:val("nm"),tag:val("ng"),subtasks:s.map(x=>x.t),rule,days:[...document.querySelectorAll("#repeat-days button.on")].map(x=>+x.dataset.day),start:todayKey(),archived:false,createdAt:now,updatedAt:now});saveHabits();closeSheet();render();return}
     tasks.push(t);persist(t);closeSheet();
     q="";$("q").value="";$("sbox").classList.remove("focus");tab="open";
     [].forEach.call($("seg").children,x=>x.setAttribute("aria-pressed",x.dataset.f==="open"));render();
   }
+  $("nr").onchange=()=>{$("repeat-options").style.display=$("nr").checked?"block":"none"};
+  $("repeat-rule").onclick=e=>{const b=e.target.closest("button");if(!b)return;[].forEach.call($("repeat-rule").children,x=>x.setAttribute("aria-pressed",x===b));$("repeat-days").style.display=b.dataset.r==="weekly"?"flex":"none"};
+  $("repeat-days").onclick=e=>{const b=e.target.closest("button");if(b)b.classList.toggle("on")};
   $("plus").onclick=openSheet;$("cancel").onclick=closeSheet;$("scrim").onclick=closeSheet;$("save").onclick=add;
   $("new").onkeydown=e=>{if(e.key==="Enter")add()};
   document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
@@ -974,7 +1007,7 @@ const saveApp=()=>{try{localStorage.setItem(APPK,JSON.stringify(app))}catch(e){}
 function applyApp(){document.documentElement.style.setProperty("--ink",app.ink);const c=document.body.classList;c.toggle("compact",app.dn==="compact");c.toggle("nosum",!app.ss);c.toggle("notag",!app.st);c.toggle("rm",!!app.rm)}
 function autoArch(){const d=+app.ar;if(!d)return;const lim=Date.now()-d*864e5;let n=0;tasks.forEach(t=>{if(t.d&&!t.a&&t.f&&t.f<lim){t.a=true;touch(t);persist(t);n++}});if(n)render()}
 applyApp();setTimeout(autoArch,3500);
-const PRE=[["OpenAI","https://api.openai.com/v1","gpt-4o-mini"],["Gemini","https://generativelanguage.googleapis.com/v1beta/openai","gemini-2.0-flash"],["xAI","https://api.x.ai/v1","grok-3-mini"],["OpenRouter","https://openrouter.ai/api/v1","openai/gpt-4o-mini"],["Groq","https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["Ollama","http://localhost:11434/v1","llama3.2"]];
+const PRE=[["NVIDIA NIM","https://integrate.api.nvidia.com/v1","nvidia/nemotron-3.5-super-vl-120b-a12b"],["NVIDIA Lightning","https://integrate.api.nvidia.com/v1","nvidia/nemotron-3.5-lightning-30b-a3b"],["DeepSeek V4.1","https://integrate.api.nvidia.com/v1","deepseek-ai/deepseek-v4.1-flash"],["OpenAI","https://api.openai.com/v1","gpt-4o-mini"],["Gemini","https://generativelanguage.googleapis.com/v1beta/openai","gemini-2.0-flash"],["xAI","https://api.x.ai/v1","grok-3-mini"],["OpenRouter","https://openrouter.ai/api/v1","openai/gpt-4o-mini"],["Groq","https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["Ollama","http://localhost:11434/v1","llama3.2"]];
 $("presets").innerHTML=PRE.map((p,i)=>'<button data-i="'+i+'">'+p[0]+"</button>").join("");
 $("presets").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=PRE[+b.dataset.i];cfg.b=p[1];cfg.m=p[2];if(cfg.p==="claude")cfg.p="auto";saveProfile();saveCfg();syncSet();$("shint").textContent=p[0]+" filled in. Check the model name, add your key, then Test connection."};
 const PERM=[["add","Create tasks"],["edit","Edit titles, notes and steps"],["check","Check and uncheck"],["arch","Archive and restore"],["del","Delete","Always asks you to tap first"],["schedule","Create alarms, timers and calendar events","Ask once, then allow future scheduling"]];
@@ -1175,7 +1208,8 @@ function drawWidgets(){
 function syncNativeWidgets(){
   if(!window.VelumWidgets)return;
   const snap=tasks.filter(t=>!t.a).map(t=>({id:t.id,t:t.t,g:t.g||"",d:!!t.d,c:t.c,f:t.f||0,o:t.o}));
-  try{window.VelumWidgets.sync({tasks:JSON.stringify(snap),theme:app.wg.theme||"paper"}).catch(()=>{})}catch(e){}
+  let habitSnap=[];try{habitSnap=habits.map(h=>({title:h.title,streak:habitStreak(h),days:Array.from({length:56},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(55-i));const l=habitLog(h,localKey(d.getTime()));return l?.status==="done"?4:l?.status==="skipped"?2:scheduled(h,localKey(d.getTime()))?0:0})}))}catch(e){}
+  try{window.VelumWidgets.sync({tasks:JSON.stringify(snap),habits:JSON.stringify(habitSnap),theme:app.wg.theme||"paper"}).catch(()=>{})}catch(e){}
 }
 function revealTask(id){
   q="";$("q").value="";sbox.classList.remove("focus");selDay=null;selDate=null;setHead();openIds.add(id);setTab("open");wClose();
@@ -1295,6 +1329,25 @@ $("cmic").addEventListener("pointercancel",()=>{clearTimeout(micHold);micHold=nu
       },()=>{});
     }catch(e){}
   })();
+})();
+</script>
+<script>
+(function(){
+  const card=document.getElementById("install-card"),go=document.getElementById("install-go"),close=document.getElementById("install-close"),copy=document.getElementById("install-copy");
+  let deferred=null;
+  const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  const hidden=()=>standalone()||localStorage.getItem("velum-install-seen")==="1";
+  const show=()=>{if(!hidden())setTimeout(()=>card.classList.add("on"),1200)};
+  const hide=remember=>{card.classList.remove("on");if(remember)localStorage.setItem("velum-install-seen","1")};
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;show()});
+  window.addEventListener("appinstalled",()=>{deferred=null;hide(true)});
+  go.addEventListener("click",async()=>{
+    if(deferred){deferred.prompt();const result=await deferred.userChoice;deferred=null;if(result.outcome==="accepted")hide(true);return}
+    copy.textContent=/iPhone|iPad|iPod/i.test(navigator.userAgent)?"Tap Share, then Add to Home Screen.":"Open the browser menu and choose Install app or Add to Home screen.";
+    hide(false);
+  });
+  close.addEventListener("click",()=>hide(true));
+  if(!hidden()&&!standalone())show();
 })();
 </script>
 <script type="module" src="/src/native.js"></script>

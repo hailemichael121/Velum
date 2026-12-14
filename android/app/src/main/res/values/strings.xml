@@ -8,4 +8,6 @@
     <string name="widget_today_desc">Today\'s progress and your next task</string>
     <string name="widget_next_name">Velum Next up</string>
     <string name="widget_next_desc">Your next open task</string>
+    <string name="widget_streak_name">Velum Streak Calendar</string>
+    <string name="widget_streak_desc">Repeating todo streaks and completion calendar</string>
 </resources>

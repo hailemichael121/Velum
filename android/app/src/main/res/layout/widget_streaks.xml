@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_streak_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ImageView android:id="@+id/widget_streak_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+        <TextView android:id="@+id/widget_streak_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="STREAKS" android:textColor="#1C1C1E" android:textSize="10sp" android:textStyle="bold" />
+        <TextView android:id="@+id/widget_streak_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Your habit calendar" android:textColor="#1C1C1E" android:textSize="18sp" android:textStyle="bold" />
+        <TextView android:id="@+id/widget_streak_meta" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Add a repeating todo to start a streak" android:textColor="#6E737B" android:textSize="12sp" />
+        <ImageView android:id="@+id/widget_streak_calendar" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="8dp" android:layout_weight="1" android:contentDescription="Habit completion calendar" android:scaleType="fitXY" />
+    </LinearLayout>
+</FrameLayout>

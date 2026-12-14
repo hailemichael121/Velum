@@ -1,7 +1,7 @@
 {
   "name": "velum",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A calm daily to-do list with a built-in assistant.",
   "type": "module",
   "scripts": {

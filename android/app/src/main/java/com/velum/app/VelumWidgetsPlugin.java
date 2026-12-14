@@ -16,8 +16,9 @@ public class VelumWidgetsPlugin extends Plugin {
     @PluginMethod
     public void sync(PluginCall call) {
         String tasks = call.getString("tasks", "[]");
+        String habits = call.getString("habits", "[]");
         String theme = call.getString("theme", "paper");
-        VelumWidgets.save(getContext(), tasks, theme);
+        VelumWidgets.save(getContext(), tasks, habits, theme);
         VelumWidgets.refreshAll(getContext());
         call.resolve();
     }
@@ -39,7 +40,9 @@ public class VelumWidgetsPlugin extends Plugin {
         String widget = call.getString("widget", "today");
         ComponentName provider = "next".equals(widget)
             ? new ComponentName(getContext(), VelumNextWidgetProvider.class)
-            : new ComponentName(getContext(), VelumTodayWidgetProvider.class);
+            : "streaks".equals(widget)
+                ? new ComponentName(getContext(), VelumStreakWidgetProvider.class)
+                : new ComponentName(getContext(), VelumTodayWidgetProvider.class);
         boolean requested;
         try {
             requested = manager.requestPinAppWidget(provider, null, null);

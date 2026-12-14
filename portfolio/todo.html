@@ -1162,7 +1162,8 @@ function drawWidgets(){
 function syncNativeWidgets(){
   if(!window.VelumWidgets)return;
   const snap=tasks.filter(t=>!t.a).map(t=>({id:t.id,t:t.t,g:t.g||"",d:!!t.d,c:t.c,f:t.f||0,o:t.o}));
-  try{window.VelumWidgets.sync({tasks:JSON.stringify(snap),theme:app.wg.theme||"paper"}).catch(()=>{})}catch(e){}
+  let habits=[];try{habits=JSON.parse(localStorage.getItem("velum-habits-v1")||"[]")}catch(e){}
+  try{window.VelumWidgets.sync({tasks:JSON.stringify(snap),habits:JSON.stringify(habits),theme:app.wg.theme||"paper"}).catch(()=>{})}catch(e){}
 }
 function revealTask(id){
   q="";$("q").value="";sbox.classList.remove("focus");selDay=null;selDate=null;setHead();openIds.add(id);setTab("open");wClose();
