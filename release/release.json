@@ -1,7 +1,7 @@
 {
   "name": "Velum",
-  "version": "1.0.2",
-  "apk": "Velum-1.0.2-release.apk",
-  "sha256": "4858734f83b7fd7a42844374f553e5d0d3f1361dab957fc514272e6510d25d1d",
-  "builtAt": "2026-12-14T10:58:33.109Z"
+  "version": "1.0.4",
+  "apk": "Velum-1.0.4-release.apk",
+  "sha256": "09b2d4d5b4a42d13cd1ff49ef784d4220009d1c03b2e155a61b2a4b910e9471e",
+  "builtAt": "2026-12-16T07:23:09.729Z"
 }

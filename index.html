@@ -39,8 +39,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
   background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   border-bottom:1px solid transparent;transition:border-color .2s}
 .nav.scrolled{border-bottom-color:var(--sep)}
-.nav .t{position:absolute;left:0;right:0;text-align:center;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
-.nav.scrolled .t{opacity:1}
+.nav .t{display:none}
+.nav-actions{display:flex;align-items:center;gap:2px}
 .brand{display:flex;align-items:center;gap:8px;position:relative;z-index:1;padding:6px 6px 6px 0;border-radius:12px}
 .brand img{width:24px;height:auto;object-fit:contain;display:block}
 .brand span{font-weight:700;font-size:14.5px;letter-spacing:-.01em}
@@ -325,7 +325,8 @@ h1{font-size:40px;margin-bottom:14px}
 .tx:hover{background:rgba(28,28,30,.1);color:var(--ink)}
 .tx svg{width:11px;height:11px}
 .tnext{background:var(--ink);color:#fff;border-radius:99px;padding:9px 20px;font-weight:600}
-.dr{display:flex;align-items:center;justify-content:space-between;margin:8px 0 8px}
+.dr{display:flex;align-items:center;justify-content:space-between;margin:8px 0 12px}
+.dr h1{margin:0 4px;font-size:24px;line-height:1.15}
 .dr .date{margin:0 0 0 2px;cursor:pointer;transition:transform .15s,background .25s,color .25s}
 .dr .date:active{transform:scale(.96)}
 .dr .date.f{background:var(--ink);color:#fff}
@@ -445,7 +446,11 @@ h1{font-size:40px;margin-bottom:14px}
 .wgm2:disabled{opacity:.28}
 .wgt{display:grid;place-items:center;padding-left:4px}
 .wgt input{width:18px;height:18px;accent-color:var(--ink);display:block;cursor:pointer}
-#presets{padding:0 0 8px}
+#presets{display:grid;gap:8px;overflow:visible;padding:0 0 8px}
+.preset-group{display:grid;gap:5px}
+.preset-label{color:var(--muted);font-size:11px;font-weight:700}
+.preset-options{display:flex;flex-wrap:wrap;gap:6px}
+#presets .preset-options button{flex:none;font-size:12px;padding:7px 10px}
 .compact .row{padding:9px 14px;min-height:46px}
 .compact .task .sum{margin-top:0}
 .nosum .sum{display:none}.notag .tag{display:none}
@@ -487,11 +492,10 @@ h1{font-size:40px;margin-bottom:14px}
 </style>
 <div class="splash" id="splash" aria-hidden="true"><div class="sm"><img src="/velum-logo.png" alt=""><b>Velum</b></div></div>
 <aside class="install-card" id="install-card" aria-live="polite"><img src="/velum-logo.png" alt=""><div class="install-copy"><b>Install Velum</b><span id="install-copy">Keep your tasks and habits one tap away.</span></div><button id="install-go">Install</button><button class="install-close" id="install-close" aria-label="Dismiss install prompt">×</button></aside>
-<div class="nav" id="nav"><button class="brand" id="brand" aria-label="Velum home"><img src="/velum-logo.png" alt=""><span>Velum</span></button><span class="t">Today</span></div>
+<div class="nav" id="nav"><button class="brand" id="brand" aria-label="Velum home"><img src="/velum-logo.png" alt=""><span>Velum</span></button><span class="t" aria-hidden="true">Today</span><div class="nav-actions"><button class="ib" id="gear" aria-label="Settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h8M16 6h0M4 14h0M8 14h8"/><circle cx="14" cy="6" r="2"/><circle cx="6" cy="14" r="2"/></svg></button><button class="ib" id="help" aria-label="Replay tour"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><path d="M8 8a2 2 0 113 1.7c-.7.4-1 .8-1 1.5M10 14h.01"/></svg></button></div></div>
 
 <main>
-  <div class="dr"><button class="date" id="date" aria-label="Open calendar"></button><div class="dg"><button class="ib" id="gear" aria-label="Settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h8M16 6h0M4 14h0M8 14h8"/><circle cx="14" cy="6" r="2"/><circle cx="6" cy="14" r="2"/></svg></button><button class="ib" id="help" aria-label="Replay tour"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><path d="M8 8a2 2 0 113 1.7c-.7.4-1 .8-1 1.5M10 14h.01"/></svg></button></div></div>
-  <h1 id="h1">Today</h1>
+  <div class="dr"><h1 id="h1">Today</h1><button class="date" id="date" aria-label="Open calendar"></button></div>
   <div class="prog"><div class="bar"><i id="fill"></i></div><div class="cl"><div class="count" id="count"></div><button class="sortbtn" id="sort"></button></div></div>
   <div class="search" id="sbox"><div class="field"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="Search" aria-label="Search tasks" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="clr" id="clr" tabindex="-1" aria-label="Clear search"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l6 6M8 2L2 8"/></svg></button></div><button class="cancel" id="scancel">Cancel</button></div>
   <div id="list"></div>
@@ -816,7 +820,7 @@ const profile=()=>cfg.profiles[cfg.cp]||(cfg.profiles[cfg.cp]={name:"Custom API"
 const loadProfile=()=>{const p=profile();cfg.b=p.b||"";cfg.m=p.m||"";cfg.k=p.k||""};
 const saveProfile=()=>{const p=profile(),b=cfg.b.trim(),m=cfg.m.trim(),k=cfg.k.trim();b?p.b=b:delete p.b;m?p.m=m:delete p.m;k?p.k=k:delete p.k;if(!b&&!m&&!k)delete cfg.profiles[cfg.cp];loadProfile()};
 loadProfile();
-const saveCfg=()=>{try{localStorage.setItem(AK,JSON.stringify(cfg.rk?cfg:Object.assign({},cfg,{k:""})))}catch(e){}};
+const saveCfg=()=>{try{const stored=Object.assign({},cfg,{profiles:Object.fromEntries(Object.entries(cfg.profiles).map(([id,p])=>[id,Object.assign({},p)]))});if(!cfg.rk){stored.k="";Object.values(stored.profiles).forEach(p=>delete p.k)}localStorage.setItem(AK,JSON.stringify(stored))}catch(e){}};
 const saveChat=()=>{if(!cfg.sh)return;try{localStorage.setItem(CK,JSON.stringify(chat.slice(-40)))}catch(e){}};
 const ORB=()=>'<svg class="orb" viewBox="0 0 32 32"><defs><radialGradient id="og" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d5d8de"/><stop offset="1" stop-color="#3b3e45"/></radialGradient></defs><circle cx="16" cy="16" r="12.5" fill="url(#og)"/><circle class="ring" cx="16" cy="16" r="14.8" fill="none" stroke="#1c1c1e" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="20 74"/></svg>';
 const SEND='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14V4M4.5 8.5L9 4l4.5 4.5"/></svg>';
@@ -1007,9 +1011,10 @@ const saveApp=()=>{try{localStorage.setItem(APPK,JSON.stringify(app))}catch(e){}
 function applyApp(){document.documentElement.style.setProperty("--ink",app.ink);const c=document.body.classList;c.toggle("compact",app.dn==="compact");c.toggle("nosum",!app.ss);c.toggle("notag",!app.st);c.toggle("rm",!!app.rm)}
 function autoArch(){const d=+app.ar;if(!d)return;const lim=Date.now()-d*864e5;let n=0;tasks.forEach(t=>{if(t.d&&!t.a&&t.f&&t.f<lim){t.a=true;touch(t);persist(t);n++}});if(n)render()}
 applyApp();setTimeout(autoArch,3500);
-const PRE=[["NVIDIA NIM","https://integrate.api.nvidia.com/v1","nvidia/nemotron-3.5-super-vl-120b-a12b"],["NVIDIA Lightning","https://integrate.api.nvidia.com/v1","nvidia/nemotron-3.5-lightning-30b-a3b"],["DeepSeek V4.1","https://integrate.api.nvidia.com/v1","deepseek-ai/deepseek-v4.1-flash"],["OpenAI","https://api.openai.com/v1","gpt-4o-mini"],["Gemini","https://generativelanguage.googleapis.com/v1beta/openai","gemini-2.0-flash"],["xAI","https://api.x.ai/v1","grok-3-mini"],["OpenRouter","https://openrouter.ai/api/v1","openai/gpt-4o-mini"],["Groq","https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["Ollama","http://localhost:11434/v1","llama3.2"]];
-$("presets").innerHTML=PRE.map((p,i)=>'<button data-i="'+i+'">'+p[0]+"</button>").join("");
-$("presets").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=PRE[+b.dataset.i];cfg.b=p[1];cfg.m=p[2];if(cfg.p==="claude")cfg.p="auto";saveProfile();saveCfg();syncSet();$("shint").textContent=p[0]+" filled in. Check the model name, add your key, then Test connection."};
+const PRE=[["Nemotron Super VL","https://integrate.api.nvidia.com/v1","nvidia/nemotron-3.5-super-vl-120b-a12b"],["Nemotron Lightning","https://integrate.api.nvidia.com/v1","nvidia/nemotron-3.5-lightning-30b-a3b"],["Nemotron Ultra","https://integrate.api.nvidia.com/v1","nvidia/nemotron-3-ultra-550b-a55b"],["Nemotron Bolt E4B","https://integrate.api.nvidia.com/v1","nvidia/nemotron-3.5-bolt-e4b"],["Inkling 2 Mini","https://integrate.api.nvidia.com/v1","thinkingmachines/inkling-2-mini"],["Kimi K3.1 Pro","https://integrate.api.nvidia.com/v1","moonshotai/kimi-k3.1-pro"],["OpenAI","https://api.openai.com/v1","gpt-4o-mini"],["Gemini","https://generativelanguage.googleapis.com/v1beta/openai","gemini-2.0-flash"],["xAI","https://api.x.ai/v1","grok-3-mini"],["OpenRouter","https://openrouter.ai/api/v1","openai/gpt-4o-mini"],["Groq","https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],["Ollama","http://localhost:11434/v1","llama3.2"]];
+const presetGroup=(label,items,offset)=>'<div class="preset-group"><span class="preset-label">'+label+'</span><div class="preset-options">'+items.map((p,i)=>'<button data-i="'+(offset+i)+'">'+p[0]+"</button>").join("")+"</div></div>";
+$("presets").innerHTML=presetGroup("NVIDIA free endpoints · trial",PRE.slice(0,6),0)+presetGroup("Other providers",PRE.slice(6),6);
+$("presets").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i,p=PRE[i];if(!p)return;saveProfile();let id="preset-"+p[2].replace(/[^a-z0-9]+/gi,"-"),profile=cfg.profiles[id];if(!profile){const existing=Object.keys(cfg.profiles).find(key=>cfg.profiles[key].b===p[1]&&cfg.profiles[key].m===p[2]);if(existing){id=existing;profile=cfg.profiles[id]}}if(!profile)profile=cfg.profiles[id]={};profile.name=p[0];profile.b=p[1];profile.m=p[2];cfg.cp=id;cfg.p="custom";loadProfile();saveCfg();syncSet();$("shint").textContent=p[0]+" selected. Add its API key, then Test connection."};
 const PERM=[["add","Create tasks"],["edit","Edit titles, notes and steps"],["check","Check and uncheck"],["arch","Archive and restore"],["del","Delete","Always asks you to tap first"],["schedule","Create alarms, timers and calendar events","Ask once, then allow future scheduling"]];
 const tg=(a,k,l,v,sub)=>'<label class="tg"><span>'+l+(sub?"<small>"+sub+"</small>":"")+'</span><input type="checkbox" '+a+'="'+k+'"'+(v?" checked":"")+"></label>";
 const sg=(a,k,cur,o)=>'<div class="segs" '+a+'="'+k+'">'+o.map(x=>'<button data-v="'+x[0]+'" aria-pressed="'+(String(cur)===String(x[0]))+'">'+x[1]+"</button>").join("")+"</div>";
@@ -1335,9 +1340,10 @@ $("cmic").addEventListener("pointercancel",()=>{clearTimeout(micHold);micHold=nu
 (function(){
   const card=document.getElementById("install-card"),go=document.getElementById("install-go"),close=document.getElementById("install-close"),copy=document.getElementById("install-copy");
   let deferred=null;
-  const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-  const hidden=()=>standalone()||localStorage.getItem("velum-install-seen")==="1";
-  const show=()=>{if(!hidden())setTimeout(()=>card.classList.add("on"),1200)};
+  const native=()=>document.documentElement.dataset.velumNative==="1"||!!window.Capacitor?.isNativePlatform?.()||/;\s*wv\)|Capacitor/i.test(navigator.userAgent||"");
+  const standalone=()=>native()||window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  const hidden=()=>native()||standalone()||localStorage.getItem("velum-install-seen")==="1";
+  const show=()=>{if(!hidden())setTimeout(()=>{if(!hidden())card.classList.add("on")},1200)};
   const hide=remember=>{card.classList.remove("on");if(remember)localStorage.setItem("velum-install-seen","1")};
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;show()});
   window.addEventListener("appinstalled",()=>{deferred=null;hide(true)});

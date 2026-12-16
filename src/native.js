@@ -7,6 +7,7 @@ import { SplashScreen } from '@capacitor/splash-screen'
 import { StatusBar, Style } from '@capacitor/status-bar'
 
 const isNative = Capacitor.isNativePlatform()
+if (isNative) document.documentElement.dataset.velumNative = '1'
 const VelumWidgets = registerPlugin('VelumWidgets')
 const VelumSchedule = registerPlugin('VelumSchedule')
 
