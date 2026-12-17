@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { App as NativeApp } from '@capacitor/app'
 import { Haptics } from '@capacitor/haptics'
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
 import { Keyboard, KeyboardResize } from '@capacitor/keyboard'
 import { Share } from '@capacitor/share'
 import { SplashScreen } from '@capacitor/splash-screen'
@@ -21,6 +22,17 @@ if (isNative) {
     timer: (data) => VelumSchedule.timer(data),
     calendar: (data) => VelumSchedule.calendar(data),
   }
+  window.VelumShare = {
+    file: async ({ name, text, title }) => {
+      const file = await Filesystem.writeFile({
+        path: name,
+        data: text,
+        directory: Directory.Cache,
+        encoding: Encoding.UTF8,
+      })
+      return Share.share({ title, text: 'Open this file in Velum to add it to your list.', files: [file.uri], dialogTitle: title })
+    },
+  }
   window.setTimeout(() => window.dispatchEvent(new Event('velum-native-ready')), 0)
 }
 
@@ -30,6 +42,7 @@ const overlayOpen = () =>
   document.body.classList.contains('cal-on') ||
   document.body.classList.contains('set-on') ||
   document.body.classList.contains('widgets-on') ||
+  document.body.classList.contains('share-on') ||
   !!document.querySelector('.tour.on')
 
 const closeTopLayer = () => {

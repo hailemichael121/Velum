@@ -4,7 +4,7 @@ Velum is a calm daily todo app for tasks, checklists, notes, search, calendar pl
 
 ## Try it on the web
 
-The minimal animated portfolio includes a browser todo demo that stores tasks locally and can be installed as a PWA:
+The minimal animated portfolio includes a browser todo demo that stores tasks locally and can be installed as a PWA. Share tasks and routines with the share sheet, a `.velum` file, or a portable share code:
 
 **[velum-today.netlify.app](https://velum-today.netlify.app)**
 

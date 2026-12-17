@@ -482,7 +482,33 @@ h1{font-size:40px;margin-bottom:14px}
 .sec .sb textarea{margin:0}
 .sec .chips{padding:0 0 8px}
 </style>
-<style>.web-only details[data-s="wid"]{display:none}.install-btn{display:flex;align-items:center;gap:5px;padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px var(--sep);font-size:13px;font-weight:600}.install-btn svg{width:16px;height:16px}.install-btn:hover{background:#fff}</style>
+<style>
+.web-only details[data-s="wid"]{display:none}
+.install-btn{display:flex;align-items:center;gap:5px;padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px var(--sep);font-size:13px;font-weight:600}
+.install-btn svg{width:16px;height:16px}.install-btn:hover{background:#fff}
+.share-scrim{position:fixed;inset:0;z-index:80;background:rgba(28,28,30,.28);opacity:0;pointer-events:none;transition:opacity .28s}
+.share-sheet{position:fixed;left:50%;bottom:0;z-index:81;width:min(560px,100%);max-height:min(86vh,760px);overflow-y:auto;padding:12px 20px calc(22px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:var(--glass-strong);transform:translate(-50%,105%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.9,.25,1),visibility 0s .38s}
+.share-on .share-scrim{opacity:1;pointer-events:auto}.share-on .share-sheet{transform:translate(-50%,0);visibility:visible;transition:transform .38s cubic-bezier(.2,.9,.25,1),visibility 0s}
+.share-head{display:flex;align-items:center;gap:8px;margin:2px 0 14px}.share-head b{flex:1;font-size:18px}
+.share-close{width:34px;height:34px;border-radius:50%;background:rgba(28,28,30,.06);font-size:20px;color:var(--muted)}
+.share-kicker{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.share-title{margin:4px 0 5px;font-size:25px;line-height:1.12;letter-spacing:-.03em}.share-intro{margin:0 0 16px;color:var(--muted);font-size:14px}
+.share-pick-list{display:grid;gap:7px;max-height:34vh;overflow:auto;margin-top:12px}
+.share-pick-row,.share-preview{padding:13px;border-radius:16px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px var(--edge)}
+.share-pick-row{display:flex;align-items:center;gap:10px}.share-pick-row input{width:18px;height:18px;accent-color:var(--ink)}
+.share-pick-row span{min-width:0;flex:1}.share-pick-row b,.share-pick-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.share-pick-row b{font-size:13px}.share-pick-row small{margin-top:2px;color:var(--muted);font-size:11px}
+.share-preview-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.share-type{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.share-badge{padding:5px 9px;border-radius:99px;background:rgba(28,28,30,.06);font-size:11px;font-weight:700}
+.share-preview h3{margin:9px 0 3px;font-size:18px;line-height:1.2}.share-preview p{margin:0;color:var(--muted);font-size:13px}
+.share-checks{display:grid;gap:5px;margin:10px 0 0;padding:0;list-style:none;font-size:13px}.share-checks li:before{content:"✓";margin-right:7px;color:var(--muted)}
+.share-actions{display:grid;gap:8px;margin-top:14px}.share-actions button{min-height:44px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px var(--sep);font-size:14px;font-weight:650;text-align:center}
+.share-actions .share-primary{background:var(--ink);color:#fff;box-shadow:none}
+.share-code{width:100%;min-height:76px;margin-top:12px;padding:10px 12px;border:0;border-radius:13px;background:rgba(28,28,30,.055);font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.share-status{min-height:18px;margin:7px 2px 0;color:var(--muted);font-size:12px}
+.acts [data-a="share"]{display:inline-flex;align-items:center;gap:5px}.acts [data-a="share"] svg{width:14px;height:14px}
+</style>
 </head>
 <body class="web-only">
 <div class="splash" id="splash" aria-hidden="true"><div class="sm"><img src="/velum-logo.png" alt=""><b>Velum</b></div></div>
@@ -570,6 +596,14 @@ h1{font-size:40px;margin-bottom:14px}
   <div class="wpb" id="wpb"></div>
 </section>
 
+<div class="share-scrim" id="share-scrim"></div>
+<section class="share-sheet glass" id="share-sheet" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
+  <div class="grab"></div>
+  <header class="share-head"><b id="share-dialog-title">Share with Velum</b><button class="share-close" id="share-close" aria-label="Close sharing">&times;</button></header>
+  <div id="share-content"></div>
+  <input id="share-file-input" type="file" accept=".velum,.json,application/json,application/vnd.velum.share+json" hidden>
+</section>
+
 <script>
 (function(){
   const KEY="dev-today-v2";
@@ -615,7 +649,7 @@ h1{font-size:40px;margin-bottom:14px}
   function taskHTML(t){
     const sd=t.s.filter(x=>x.d).length,open=openIds.has(t.id);
     const subs=t.s.map((x,i)=>`<div class="sub${x.d?" done":""}"><button class="chk" data-a="subchk" data-i="${i}" aria-label="Toggle subtask">${CHECK}</button><span>${esc(x.t)}</span><button class="x" data-a="subdel" data-i="${i}" aria-label="Remove subtask">&times;</button></div>`).join("");
-    const ed=editIds.has(t.id),acts='<button data-a="edit">'+(ed?"Done":"Edit")+'</button>'+(t.a?'<button data-a="restore">Restore</button><button class="del" data-a="del">Delete</button>':'<button data-a="arch">Archive</button>');
+    const ed=editIds.has(t.id),acts='<button data-a="edit">'+(ed?"Done":"Edit")+'</button><button data-a="share" aria-label="Share '+esc(t.t)+'"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="3.5" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="12" cy="12.5" r="2"/><path d="M5.8 7l4.4-2.5M5.8 9l4.4 2.5"/></svg>Share</button>'+(t.a?'<button data-a="restore">Restore</button><button class="del" data-a="del">Delete</button>':'<button data-a="arch">Archive</button>');
     return `<div class="task${t.d?" done":""}${open?" open":""}${ed?" editing":""}" data-id="${t.id}">
       <div class="row"><button class="chk" data-a="chk" aria-label="Mark done">${CHECK}</button>
       <div class="main"><button class="title" data-a="open" aria-expanded="${open}">${esc(t.t)}</button><button class="sum" data-a="open">${esc(t.m||"")}</button></div>
@@ -649,6 +683,130 @@ h1{font-size:40px;margin-bottom:14px}
     if(widgetSync)widgetSync();
   }
   const find=el=>{const n=el.closest(".task");return n?tasks.find(t=>t.id===n.dataset.id):null};
+  const SHARE_FORMAT="velum-share",SHARE_VERSION=1,SHARE_LIMIT=12,SHARE_BYTES=65536;
+  const routineList=()=>{
+    try{
+      const raw=localStorage.getItem("velum-habits-v1");
+      if(!raw)return [];
+      const value=JSON.parse(raw);
+      if(!Array.isArray(value))throw Error("Saved routines are not a list.");
+      return value;
+    }catch(error){throw Error("Could not read saved routines: "+error.message)}
+  };
+  const shareRoutine=h=>({type:"routine",title:h.title,summary:h.summary||"",tag:h.tag||"",checklist:(h.subtasks||[]).map(x=>typeof x==="string"?x:x.t),schedule:{rule:h.rule||"daily",days:h.days||[]}});
+  const shareTodo=t=>({type:"todo",title:t.t,summary:t.m||"",tag:t.g||"",heading:t.h||"",notes:t.n||"",checklist:(t.s||[]).map(x=>typeof x==="string"?x:x.t)});
+  const shareBytes=value=>new TextEncoder().encode(JSON.stringify(value));
+  const shareCode=value=>{let bin="";shareBytes(value).forEach(b=>bin+=String.fromCharCode(b));return "VELUM1:"+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+  function parseShareItem(item){
+    if(!item||typeof item!=="object"||!["todo","routine"].includes(item.type))throw Error("This share contains an unsupported item.");
+    const text=(v,max,label,required=false)=>{if(typeof v!=="string"||(required&&!v.trim())||v.length>max)throw Error("The shared "+label+" is invalid.");return v.trim()};
+    if(!Array.isArray(item.checklist||[])||(item.checklist||[]).length>50)throw Error("The shared checklist is too long or invalid.");
+    const out={type:item.type,title:text(item.title,160,"title",true),summary:text(item.summary||"",500,"summary"),tag:text(item.tag||"",60,"tag"),checklist:(item.checklist||[]).map(x=>text(x,160,"checklist item",true))};
+    if(item.type==="todo"){out.heading=text(item.heading||"",80,"checklist heading");out.notes=text(item.notes||"",5000,"notes")}
+    else{
+      const rule=item.schedule?.rule||"daily",days=item.schedule?.days||[];
+      if(!["daily","weekdays","weekly"].includes(rule)||!Array.isArray(days)||days.length>7||days.some(d=>!Number.isInteger(d)||d<0||d>6))throw Error("The routine schedule is invalid.");
+      out.schedule={rule,days:[...new Set(days)]};
+    }
+    return out;
+  }
+  function parseShareText(raw){
+    if(typeof raw!=="string"||!raw.trim())throw Error("The share is empty.");
+    let data;
+    try{
+      const value=raw.trim();
+      if(value.startsWith("VELUM1:")){
+        if(value.length>Math.ceil(SHARE_BYTES*4/3)+16)throw Error("The share is larger than 64 KB.");
+        const bytes=Uint8Array.from(atob(value.slice(7).replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+        if(bytes.length>SHARE_BYTES)throw Error("The share is larger than 64 KB.");
+        data=JSON.parse(new TextDecoder().decode(bytes));
+      }else{
+        if(new TextEncoder().encode(value).length>SHARE_BYTES)throw Error("The share is larger than 64 KB.");
+        data=JSON.parse(value);
+      }
+    }catch(error){if(error.message==="The share is larger than 64 KB.")throw error;throw Error("This isn't a valid Velum share code or .velum file.")}
+    if(!data||data.format!==SHARE_FORMAT||data.version!==SHARE_VERSION||!Array.isArray(data.items)||!data.items.length||data.items.length>SHARE_LIMIT)throw Error("This Velum share is unsupported or contains too many items.");
+    return data.items.map(parseShareItem);
+  }
+  const shareName=items=>(items[0]?.title||"velum-share").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"velum-share";
+  const closeShare=()=>{document.body.classList.remove("share-on");pendingImport=null};
+  let pendingImport=null;
+  const shareContent=html=>{$("share-content").innerHTML=html};
+  const sharePreview=item=>'<div class="share-preview"><div class="share-preview-top"><span class="share-type">'+(item.type==="routine"?"Repeating routine":"Todo")+'</span><span class="share-badge">'+esc(item.tag||"Velum")+'</span></div><h3>'+esc(item.title)+'</h3>'+(item.summary?'<p>'+esc(item.summary)+'</p>':"")+(item.type==="routine"?'<p>'+esc(item.schedule.rule==="weekly"?"Selected days":item.schedule.rule==="weekdays"?"Weekdays":"Daily")+'</p>':"")+(item.checklist.length?'<ul class="share-checks">'+item.checklist.slice(0,5).map(x=>"<li>"+esc(x)+"</li>").join("")+(item.checklist.length>5?"<li>+"+(item.checklist.length-5)+" more</li>":"")+'</ul>':"")+'</div>';
+  function showShareOptions(items){
+    let pkg,code,filename;
+    try{
+      items=items.map(parseShareItem);pkg={format:SHARE_FORMAT,version:SHARE_VERSION,items};
+      if(!items.length||items.length>SHARE_LIMIT||shareBytes(pkg).length>SHARE_BYTES)throw Error("Keep the share to "+SHARE_LIMIT+" items and 64 KB.");
+      code=shareCode(pkg);filename=shareName(items)+".velum";
+    }catch(error){shareContent('<div class="share-kicker">Could not prepare this share</div><h2 class="share-title">Review the selected items.</h2><p class="share-intro">'+esc(error.message)+'</p><div class="share-actions"><button class="share-primary" id="share-more">Choose items</button><button id="share-close-error">Close</button></div>');$("share-more").onclick=showSharePicker;$("share-close-error").onclick=closeShare;return}
+    shareContent('<div class="share-kicker">Ready to pass along</div><h2 class="share-title">'+(items.length===1?"Good routines are worth sharing.":"A little inspiration, bundled.")+'</h2><p class="share-intro">Only the selected content is included. Checkmarks, streaks and completion history stay private.</p><div class="share-pick-list">'+items.map(sharePreview).join("")+'</div><div class="share-actions"><button class="share-primary" id="share-send">Share with…</button><button id="share-save">Download .velum file</button><button id="share-copy">Copy share code</button><button id="share-more">Choose more items</button><button id="share-import">Add a shared routine or todo</button></div><textarea class="share-code" id="share-code" readonly aria-label="Share code">'+esc(code)+'</textarea><p class="share-status" id="share-status" aria-live="polite"></p>');
+    $("share-send").onclick=async()=>{
+      const status=$("share-status"),text="Add this to Velum:\n"+code;
+      try{
+        const file=new File([JSON.stringify(pkg,null,2)],filename,{type:"application/vnd.velum.share+json"});
+        if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({title:"Share from Velum",files:[file]});
+        else if(navigator.share)await navigator.share({title:"Share from Velum",text});
+        else throw Error("Sharing isn't available here. Download the file or copy its code instead.");
+        status.textContent="Share sheet opened.";
+      }catch(error){if(error.name!=="AbortError")status.textContent=error.message}
+    };
+    $("share-save").onclick=()=>{const blob=new Blob([JSON.stringify(pkg,null,2)],{type:"application/vnd.velum.share+json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("share-status").textContent="Downloaded "+filename+"."};
+    $("share-copy").onclick=async()=>{try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(code);else{$("share-code").focus();$("share-code").select();if(!document.execCommand("copy"))throw Error("Select and copy the code above.")} $("share-status").textContent="Share code copied."}catch(error){$("share-status").textContent=error.message}};
+    $("share-more").onclick=showSharePicker;$("share-import").onclick=showShareImport;
+  }
+  function openShare(item){document.body.classList.add("share-on");showShareOptions([item])}
+  function showSharePicker(){
+    let routines;
+    try{routines=routineList().filter(h=>h&&!h.archived&&typeof h.title==="string")}
+    catch(error){shareContent('<div class="share-kicker">Could not load routines</div><h2 class="share-title">Your saved routines need attention.</h2><p class="share-intro">'+esc(error.message)+'</p><div class="share-actions"><button class="share-primary" id="share-close-error">Close</button></div>');$("share-close-error").onclick=closeShare;return}
+    const choices=[...routines.map(h=>({id:"routine:"+h.id,type:"routine",title:h.title,summary:h.summary||""})),...tasks.filter(t=>!t.a).map(t=>({id:"todo:"+t.id,type:"todo",title:t.t,summary:t.m||""}))];
+    shareContent('<div class="share-kicker">Make it yours to share</div><h2 class="share-title">Pick a few good things.</h2><p class="share-intro">Select up to '+SHARE_LIMIT+' routines or todos. Progress and checkmarks are never shared.</p>'+(choices.length?'<div class="share-pick-list">'+choices.map((x,i)=>'<label class="share-pick-row"><input type="checkbox" data-share-index="'+i+'"><span><b>'+esc(x.title)+'</b><small>'+(x.type==="routine"?"Routine":"Todo")+(x.summary?" · "+esc(x.summary):"")+'</small></span></label>').join("")+'</div>':'<p class="share-intro">No active routines or todos to share yet.</p>')+'<div class="share-actions"><button class="share-primary" id="share-create" '+(choices.length?"":"disabled")+'>Continue</button><button id="share-import">Add a shared routine or todo</button></div><p class="share-status" id="share-status" aria-live="polite"></p>');
+    $("share-create").onclick=()=>{
+      const selected=[...$("share-content").querySelectorAll("[data-share-index]:checked")].map(x=>choices[+x.dataset.shareIndex]);
+      if(!selected.length){$("share-status").textContent="Choose at least one item.";return}
+      if(selected.length>SHARE_LIMIT){$("share-status").textContent="Choose "+SHARE_LIMIT+" items or fewer.";return}
+      const items=selected.map(x=>x.type==="routine"?shareRoutine(routines.find(h=>"routine:"+h.id===x.id)):shareTodo(tasks.find(t=>"todo:"+t.id===x.id))).filter(Boolean);
+      showShareOptions(items);
+    };
+    $("share-import").onclick=showShareImport;
+  }
+  function showShareImport(){
+    pendingImport=null;
+    shareContent('<div class="share-kicker">A friend sent you something</div><h2 class="share-title">Add it to your Velum.</h2><p class="share-intro">Paste a VELUM1 share code or choose a .velum file. Review before adding it.</p><textarea class="share-code" id="share-input" placeholder="Paste a VELUM1: share code here" aria-label="Share code to import"></textarea><div class="share-actions"><button id="share-file">Choose .velum file</button><button class="share-primary" id="share-review">Review share</button><button id="share-back">Back to sharing</button></div><p class="share-status" id="share-status" aria-live="polite"></p>');
+    $("share-file").onclick=()=>$("share-file-input").click();$("share-review").onclick=()=>reviewShare($("share-input").value);$("share-back").onclick=showSharePicker;
+  }
+  function reviewShare(raw){
+    let items;try{items=parseShareText(raw)}catch(error){$("share-status").textContent=error.message;return}
+    pendingImport=items;
+    shareContent('<div class="share-kicker">Review before adding</div><h2 class="share-title">'+items.length+(items.length===1?" item":" items")+' from a friend.</h2><p class="share-intro">New copies will be added with fresh progress. Your existing items stay untouched.</p><div class="share-pick-list">'+items.map(sharePreview).join("")+'</div><div class="share-actions"><button class="share-primary" id="share-add">Add to my Velum</button><button id="share-back">Cancel</button></div>');
+    $("share-add").onclick=addSharedItems;$("share-back").onclick=showShareImport;
+  }
+  function addSharedItems(){
+    if(!pendingImport)return;
+    const now=Date.now();let todos=0,routines=0,habits;
+    try{habits=routineList()}catch(error){$("share-status").textContent=error.message;return}
+    const newTasks=[],newRoutines=[];
+    pendingImport.forEach(item=>{
+      if(item.type==="routine"){
+        const date=new Date(),start=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+        newRoutines.push({id:uid(),title:item.title,summary:item.summary,tag:item.tag,subtasks:item.checklist,rule:item.schedule.rule,days:item.schedule.days,start,archived:false,createdAt:now,updatedAt:now});routines++;
+      }else{
+        newTasks.push({id:uid(),t:item.title,m:item.summary,g:item.tag,h:item.heading,n:item.notes,s:item.checklist.map(t=>({t,d:false})),d:false,a:false,c:now,u:now,f:0});todos++;
+      }
+    });
+    try{if(routines)localStorage.setItem("velum-habits-v1",JSON.stringify(habits.concat(newRoutines)))}catch(error){$("share-status").textContent="Could not save routines: "+error.message;return}
+    newTasks.forEach(t=>{tasks.push(t);persist(t)});
+    render();pendingImport=null;
+    shareContent('<div class="share-kicker">All set</div><h2 class="share-title">Added to your Velum.</h2><p class="share-intro">'+todos+' todo'+(todos===1?"":"s")+' and '+routines+' routine'+(routines===1?"":"s")+' added. Existing progress was left alone.</p><div class="share-actions"><button class="share-primary" id="share-done">Done</button></div>');$("share-done").onclick=closeShare;
+  }
+  $("share-close").onclick=closeShare;$("share-scrim").onclick=closeShare;
+  $("share-file-input").addEventListener("change",async e=>{
+    const file=e.target.files?.[0];e.target.value="";if(!file)return;
+    if(file.size>SHARE_BYTES){$("share-status").textContent="This share file is larger than 64 KB.";return}
+    try{showShareImport();$("share-input").value=await file.text();reviewShare($("share-input").value)}catch(error){$("share-status").textContent="Couldn't read that share file: "+error.message}
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeShare()});
 
   $("list").addEventListener("click",e=>{
     const empty=e.target.closest("[data-empty]");
@@ -656,6 +814,7 @@ h1{font-size:40px;margin-bottom:14px}
     let b=e.target.closest("[data-a]");if(!b){const rw=e.target.closest(".row");if(rw)b=rw.querySelector(".title")}if(!b)return;
     const t=find(b);if(!t)return;
     const a=b.dataset.a,i=+b.dataset.i,li=b.closest(".task");
+    if(a==="share"){openShare(shareTodo(t));return}
     if(a==="open"){const o=li.classList.toggle("open");o?openIds.add(t.id):openIds.delete(t.id);
       li.querySelector(".title").setAttribute("aria-expanded",o);return}
     if(a==="edit"){const on=li.classList.toggle("editing");on?editIds.add(t.id):editIds.delete(t.id);b.textContent=on?"Done":"Edit";return}
@@ -1019,7 +1178,7 @@ function drawApp(){
       +'<h3>In-app widgets</h3><p class="hint">The quick dashboard you can open from here.</p><div class="wglist">'+w.order.map(row).join("")+'</div>'
       +'<div class="btns"><button class="pill" data-d="widgets">Open widgets</button><button class="pill" data-d="wreset">Reset</button></div>')
     +acc("done","Done and archived",nDone?nDone+" done":"",'<div class="btns"><button class="pill" data-d="archall">Archive all done</button><button class="pill" data-d="archopen">Open archive</button></div>')
-    +acc("data","Your data",live?"Synced":"On this device",'<p class="hint">'+(live?"Synced to your claude.ai account.":"Saved on this device only.")+'</p><div class="btns"><button class="pill" data-d="md">Copy Markdown</button><button class="pill" data-d="json">Copy JSON</button><button class="pill" data-d="imp">Import JSON</button></div><textarea id="dbox" placeholder="Exports appear here. Paste JSON here, then tap Import JSON."></textarea>')
+    +acc("data","Your data",live?"Synced":"On this device",'<p class="hint">'+(live?"Synced to your claude.ai account.":"Saved on this device only.")+'</p><div class="btns"><button class="pill" data-d="md">Copy Markdown</button><button class="pill" data-d="json">Copy JSON</button><button class="pill" data-d="imp">Import JSON</button><button class="pill" data-d="share">Share routines or todos</button></div><textarea id="dbox" placeholder="Exports appear here. Paste JSON here, then tap Import JSON."></textarea>')
     +acc("more","Assistant and tour","",'<div class="btns"><button class="pill" data-d="ai">Assistant settings</button><button class="pill" data-d="tour">Replay tour</button></div>')
     +'<details class="acc danger-acc" data-s="danger"><summary><span class="st">Danger zone</span><small></small></summary><div class="ab"><button class="pill danger" data-d="wipe">Delete all tasks</button></div></details>';
   $("setb").querySelectorAll("details.acc").forEach(d=>{if(open.has(d.dataset.s))d.open=true});
@@ -1032,6 +1191,7 @@ $("setb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   if(b.dataset.wm){const id=b.dataset.wid,i=app.wg.order.indexOf(id),j=i+(b.dataset.wm==="up"?-1:1);if(i>-1&&j>-1&&j<app.wg.order.length){const o=app.wg.order;o[i]=o[j];o[j]=id;saveApp();drawApp();drawWidgets()}return}
   const g=b.closest("[data-k]");if(g&&b.dataset.v!=null){app[g.dataset.k]=b.dataset.v;saveApp();applyApp();if(g.dataset.k==="ar")autoArch();drawApp();return}
   const d=b.dataset.d;if(!d)return;
+  if(d==="share"){setClose();document.body.classList.add("share-on");showSharePicker();return}
   if(d==="wreset"){app.wg={theme:"paper",off:[],order:WDEF.order.slice()};saveApp();drawApp();drawWidgets();syncNativeWidgets();return}
   if(d==="pin-today"||d==="pin-next"){
     const kind=d==="pin-next"?"next":"today",label=kind==="next"?"Add Next up widget":"Add Today widget",native=window.VelumWidgets;

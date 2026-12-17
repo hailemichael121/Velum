@@ -1,7 +1,7 @@
 {
   "name": "velum",
   "private": true,
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "A calm daily to-do list with a built-in assistant.",
   "type": "module",
   "scripts": {
@@ -29,6 +29,7 @@
     "@capacitor/android": "^8.6.2",
     "@capacitor/app": "^8.0.0",
     "@capacitor/core": "^8.6.2",
+    "@capacitor/filesystem": "^8.1.6",
     "@capacitor/haptics": "^8.0.0",
     "@capacitor/keyboard": "^8.0.0",
     "@capacitor/share": "^8.0.0",
